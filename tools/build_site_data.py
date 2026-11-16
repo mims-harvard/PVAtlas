@@ -173,6 +173,13 @@ def main() -> int:
         "pv_guidelines": sum(1 for r in rows if r["pv"]),
         "clinical_guidelines": sum(1 for r in rows if not r["pv"]),
         "by_organization": dict(by("organization").most_common()),
+        # The same organizations split by whether the guideline is a
+        # pharmacovigilance one, so the site can draw one stacked bar instead
+        # of a bar and a donut that each carry half the story.
+        "by_organization_pv": {
+            o: [sum(1 for r in rows if r["organization"] == o and r["pv"]),
+                sum(1 for r in rows if r["organization"] == o and not r["pv"])]
+            for o, _ in by("organization").most_common()},
         "by_region": dict(by("region").most_common()),
         "by_year": dict(sorted(by("year").items())),
         "atlas_schema": {

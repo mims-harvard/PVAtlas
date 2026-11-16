@@ -31,13 +31,16 @@
 
   /* ── tabs ───────────────────────────────────────────────────────────── */
   var TABS = ['overview', 'records', 'actions', 'pipeline', 'catalogue', 'cite'];
+  function resizeCharts() { Object.keys(ECH).forEach(function (k) { ECH[k].resize(); }); }
+  window.addEventListener('resize', resizeCharts);
+
   function show(name) {
     if (TABS.indexOf(name) < 0) name = 'overview';
     $$('.tabpane').forEach(function (p) { p.classList.toggle('hidden', p.id !== 'tab-' + name); });
     $$('#tabs .tab-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === name); });
     if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
     window.scrollTo(0, 0);
-    setTimeout(function () { Object.keys(ECH).forEach(function (k) { ECH[k].resize(); }); }, 30);
+    setTimeout(resizeCharts, 30);
   }
   $('#tabs').addEventListener('click', function (e) {
     var b = e.target.closest('.tab-btn');
@@ -104,21 +107,56 @@
              '<div class="text-xs text-muted mt-1 leading-snug">' + esc(c[2]) + '</div></div>';
     }).join('');
 
-    chart('#ch-pv', {
-      tooltip: { trigger: 'item', valueFormatter: fmt },
-      legend: { bottom: 0, icon: 'circle', textStyle: { color: '#475569', fontSize: 12 } },
-      series: [{ type: 'pie', radius: ['54%', '76%'], center: ['50%', '44%'],
-        label: { show: false }, itemStyle: { borderWidth: 2, borderColor: '#fff' },
-        data: [{ name: 'Pharmacovigilance', value: S.pv_guidelines, itemStyle: { color: '#4F46E5' } },
-               { name: 'Clinical', value: S.clinical_guidelines, itemStyle: { color: '#0EA5E9' } }] }]
+    /* One stacked bar instead of a bar and a donut: the same two numbers, in
+       the place where they say something -- which organizations write
+       pharmacovigilance guidance and which write clinical guidance. */
+    var split = S.by_organization_pv || {};
+    var orgs = Object.keys(split).slice(0, 13);
+    chart('#ch-org', {
+      grid: { left: 86, right: 48, top: 10, bottom: 26 },
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: fmt },
+      xAxis: { type: 'value', axisLine: { show: false }, axisLabel: AX.axisLabel,
+               splitLine: AX.splitLine },
+      yAxis: { type: 'category', data: orgs, inverse: true, axisTick: { show: false },
+               axisLine: AX.axisLine, axisLabel: { color: '#475569', fontSize: 11 } },
+      series: [
+        { name: 'Pharmacovigilance', type: 'bar', stack: 'g', barMaxWidth: 15,
+          itemStyle: { color: '#4F46E5' },
+          data: orgs.map(function (o) { return split[o][0]; }) },
+        { name: 'Clinical', type: 'bar', stack: 'g', barMaxWidth: 15,
+          itemStyle: { color: '#0EA5E9', borderRadius: [0, 3, 3, 0] },
+          data: orgs.map(function (o) { return split[o][1]; }),
+          label: { show: true, position: 'right', fontSize: 10, color: '#64748B',
+                   formatter: function (p) {
+                     var o = orgs[p.dataIndex];
+                     return fmt(split[o][0] + split[o][1]); } } }]
     });
-    var pair = function (o) { return Object.keys(o).map(function (k) { return [k, o[k]]; }); };
-    bar('#ch-org', pair(S.by_organization).slice(0, 12), true);
-    bar('#ch-reg', pair(S.by_region).slice(0, 10), true);
+
+    /* Regions are a list of twelve short labels; a chart of them is a bar
+       chart of a legend. Chips carry the same information in a quarter of
+       the space. */
+    var rkeys = Object.keys(S.by_region);
+    var rtot = rkeys.reduce(function (a, k) { return a + S.by_region[k]; }, 0);
+    var TOP = 12, head = rkeys.slice(0, TOP);
+    var tail = rkeys.slice(TOP).reduce(function (a, k) { return a + S.by_region[k]; }, 0);
+    $('#regchips').innerHTML = head.map(function (k, i) {
+      return '<span class="facet" style="cursor:default">' +
+        '<i style="width:.5rem;height:.5rem;border-radius:999px;display:inline-block;background:' +
+        PAL[i % PAL.length] + '"></i>' + esc(k) +
+        '<span style="color:var(--muted);font-variant-numeric:tabular-nums">' +
+        fmt(S.by_region[k]) + '</span></span>';
+    }).join('') +
+      (tail ? '<span class="facet" style="cursor:default;color:var(--muted)">' +
+              (rkeys.length - TOP) + ' smaller regions<span style="font-variant-numeric:tabular-nums">' +
+              fmt(tail) + '</span></span>' : '') +
+      '<p class="text-xs text-muted mt-2 w-full leading-snug">' + fmt(rtot) +
+      ' guidelines carry a region. A query keeps the region of the case together with the ' +
+      'guidelines tagged global, so a regional filter adds the local rules rather than ' +
+      'removing the international ones.</p>';
 
     var yrs = Object.keys(S.by_year).filter(function (y) { return +y >= 1990 && +y <= 2025; }).sort();
     chart('#ch-year', {
-      grid: { left: 46, right: 20, top: 16, bottom: 28 },
+      grid: { left: 40, right: 16, top: 12, bottom: 24 },
       tooltip: { trigger: 'axis' },
       xAxis: Object.assign({ type: 'category', data: yrs, axisTick: { show: false } }, AX),
       yAxis: Object.assign({ type: 'value' }, AX, { axisLine: { show: false } }),
@@ -127,8 +165,9 @@
         areaStyle: { color: 'rgba(139,92,246,0.14)' },
         data: yrs.map(function (y) { return S.by_year[y]; }) }]
     });
-    bar('#ch-kg', pair(S.graph.node_types || {}).map(function (p) {
-      return [p[0].replace(/_/g, ' '), p[1]]; }), true, '#14B8A6');
+    var nt = S.graph.node_types || {};
+    bar('#ch-kg', Object.keys(nt).map(function (k) {
+      return [k.replace(/_/g, ' '), nt[k]]; }), true, '#14B8A6');
   }
 
   /* ── records ────────────────────────────────────────────────────────── */
