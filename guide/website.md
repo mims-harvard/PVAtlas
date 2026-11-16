@@ -57,16 +57,19 @@ nothing at all if any check fails.
 
 | | |
 |---|---|
-| `docs/index.html` | all five tabs |
+| `docs/index.html` | all six tabs |
 | `docs/assets/app.js` | tab routing, charts, the schema graph, the catalogue |
 | `docs/assets/style.css` | the design system: white, crisp type, coloured accents |
 | `docs/data/*.json` | built by `tools/build_site_data.py` |
 
-ECharts, Cytoscape with cola, and Fuse.js load from a CDN. Two things are worth
-knowing before editing:
+ECharts and Fuse.js load from a CDN; nothing else does.
 
-**Give the node types a palette by index, not by hashing their names.** Ten
-types hashed into twelve colours put three of them on the same blue.
+**There is no graph view, and that is deliberate.** An earlier draft drew the
+graph's schema, and it made PVAtlas read as a knowledge graph. It is not one:
+the graph is one of six kinds of record, and what the site has to convey is
+the environment — what an agent may observe, what it may do, what bounds it,
+and how its claims are checked. The graph's node counts appear on the Records
+tab, where they belong.
 
 **Keep the site free of advertising and paywalls.** Several of the sources the
 corpus is built from carry non-commercial terms, and that condition binds the
