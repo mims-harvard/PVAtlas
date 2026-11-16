@@ -1,0 +1,389 @@
+{
+ "corpus_as_measured": {
+  "guidelines": 4078,
+  "organizations": 19,
+  "note": "What the corpus contains, as reported in the paper. Counting a document is not redistributing it."
+ },
+ "catalog": {
+  "guidelines": 3984,
+  "organizations": 18,
+  "note": "What this site lists: a citation per document. No section text, no section outline and no summary of any document is published here."
+ },
+ "withheld": {
+  "records": 94,
+  "reason": "One publisher's text is licensed; its records are counted in the corpus and not listed here."
+ },
+ "pv_guidelines": 550,
+ "clinical_guidelines": 3434,
+ "by_organization": {
+  "NICE": 2216,
+  "WHO": 1162,
+  "ICH": 124,
+  "ESMO": 100,
+  "CIOMS": 63,
+  "EMA": 62,
+  "USPSTF": 47,
+  "NIH": 37,
+  "JCQHC": 34,
+  "FDA": 28,
+  "AAFP": 25,
+  "TGA": 21,
+  "KDIGO": 16,
+  "MHRA": 16,
+  "APA": 11,
+  "NMPA": 11,
+  "PPB_KE": 8,
+  "PMDA": 3
+ },
+ "by_region": {
+  "UK": 2231,
+  "ALL": 1267,
+  "US": 142,
+  "European Region": 117,
+  "Japan": 37,
+  "South-East Asia Region": 32,
+  "Western Pacific Region": 31,
+  "EU": 29,
+  "Australia": 19,
+  "Africa Region": 12,
+  "Unknown": 11,
+  "China": 11,
+  "European Union": 8,
+  "Kenya": 8,
+  "Region of Americas": 3,
+  "Eastern Mediterranean Region": 3,
+  "Africa Region / Eastern Mediterranean Region": 2,
+  "South-East Asia Region / Asia-Pacific Region": 2,
+  "EU/EEA": 2,
+  "European Region, North America Region": 1,
+  "US / Canada": 1,
+  "Eastern Africa Region": 1,
+  "South-East Asia Region / ALL": 1,
+  "Africa Region / Asian Region / Latin America Region": 1,
+  "East Africa Region / South-East Asia Region": 1,
+  "Africa Region / Region of Americas / Eastern Mediterranean Region / European Region / South-East Asia Region / Western Pacific Region": 1,
+  "African Region / Region of Americas / South-East Asia Region / European Region / Eastern Mediterranean Region / Western Pacific Region": 1,
+  "Western Pacific Region / South-East Asia Region": 1,
+  "South-East Asia Region / Western Pacific Region": 1,
+  "Australia / European Region": 1,
+  "European Region / Region of Americas / Western Pacific Region / South-East Asia Region / Eastern Mediterranean Region": 1,
+  "European Union / European Economic Area (EU/EEA)": 1,
+  "EEA": 1,
+  "European Union (EU/EEA)": 1,
+  "European Union (EU)": 1,
+  "European Economic Area (EEA)": 1
+ },
+ "by_year": {
+  "1950": 1,
+  "1951": 1,
+  "1952": 1,
+  "1953": 1,
+  "1954": 1,
+  "1956": 1,
+  "1958": 1,
+  "1960": 2,
+  "1961": 1,
+  "1962": 1,
+  "1963": 1,
+  "1966": 1,
+  "1971": 1,
+  "1976": 1,
+  "1977": 1,
+  "1979": 1,
+  "1980": 2,
+  "1981": 1,
+  "1982": 3,
+  "1983": 2,
+  "1984": 4,
+  "1985": 4,
+  "1986": 1,
+  "1987": 2,
+  "1989": 2,
+  "1990": 6,
+  "1991": 4,
+  "1992": 1,
+  "1993": 9,
+  "1994": 8,
+  "1995": 10,
+  "1996": 12,
+  "1997": 13,
+  "1998": 9,
+  "1999": 10,
+  "2000": 20,
+  "2001": 18,
+  "2002": 27,
+  "2003": 37,
+  "2004": 80,
+  "2005": 62,
+  "2006": 75,
+  "2007": 64,
+  "2008": 69,
+  "2009": 84,
+  "2010": 125,
+  "2011": 122,
+  "2012": 117,
+  "2013": 128,
+  "2014": 180,
+  "2015": 210,
+  "2016": 242,
+  "2017": 247,
+  "2018": 242,
+  "2019": 215,
+  "2020": 242,
+  "2021": 294,
+  "2022": 276,
+  "2023": 226,
+  "2024": 221,
+  "2025": 155,
+  "2026": 6
+ },
+ "atlas_schema": {
+  "nodes": [
+   {
+    "type": "guideline_clinical",
+    "n": 133
+   },
+   {
+    "type": "gene",
+    "n": 127
+   },
+   {
+    "type": "disease",
+    "n": 92
+   },
+   {
+    "type": "section",
+    "n": 90
+   },
+   {
+    "type": "guideline_pv",
+    "n": 67
+   },
+   {
+    "type": "drug",
+    "n": 25
+   },
+   {
+    "type": "pv_keyword",
+    "n": 21
+   },
+   {
+    "type": "organization",
+    "n": 12
+   },
+   {
+    "type": "guideline",
+    "n": 8
+   },
+   {
+    "type": "phenotype",
+    "n": 5
+   }
+  ],
+  "edges": [
+   {
+    "from": "organization",
+    "rel": "published_by",
+    "to": "guideline_clinical",
+    "n": 133
+   },
+   {
+    "from": "gene",
+    "rel": "associated with",
+    "to": "disease",
+    "n": 104
+   },
+   {
+    "from": "drug",
+    "rel": "mentioned_in",
+    "to": "guideline_clinical",
+    "n": 92
+   },
+   {
+    "from": "drug",
+    "rel": "indication",
+    "to": "disease",
+    "n": 73
+   },
+   {
+    "from": "organization",
+    "rel": "published_by",
+    "to": "guideline_pv",
+    "n": 67
+   },
+   {
+    "from": "pv_keyword",
+    "rel": "relevant_to",
+    "to": "guideline_clinical",
+    "n": 65
+   },
+   {
+    "from": "guideline_clinical",
+    "rel": "contains",
+    "to": "section",
+    "n": 50
+   },
+   {
+    "from": "gene",
+    "rel": "interacts with",
+    "to": "gene",
+    "n": 41
+   },
+   {
+    "from": "guideline_pv",
+    "rel": "contains",
+    "to": "section",
+    "n": 40
+   },
+   {
+    "from": "drug",
+    "rel": "mentioned_in",
+    "to": "guideline_pv",
+    "n": 38
+   },
+   {
+    "from": "gene",
+    "rel": "associated with",
+    "to": "phenotype",
+    "n": 33
+   },
+   {
+    "from": "pv_keyword",
+    "rel": "relevant_to",
+    "to": "guideline_pv",
+    "n": 24
+   },
+   {
+    "from": "disease",
+    "rel": "associated with",
+    "to": "gene",
+    "n": 24
+   },
+   {
+    "from": "disease",
+    "rel": "parent",
+    "to": "disease",
+    "n": 21
+   },
+   {
+    "from": "disease",
+    "rel": "addresses",
+    "to": "guideline_clinical",
+    "n": 19
+   },
+   {
+    "from": "phenotype",
+    "rel": "associated with",
+    "to": "gene",
+    "n": 17
+   },
+   {
+    "from": "phenotype",
+    "rel": "guideline_symptom",
+    "to": "guideline",
+    "n": 8
+   },
+   {
+    "from": "guideline_pv",
+    "rel": "cites",
+    "to": "guideline_pv",
+    "n": 5
+   },
+   {
+    "from": "disease",
+    "rel": "indication",
+    "to": "drug",
+    "n": 5
+   },
+   {
+    "from": "drug",
+    "rel": "indication",
+    "to": "guideline_clinical",
+    "n": 3
+   },
+   {
+    "from": "phenotype",
+    "rel": "contraindication",
+    "to": "drug",
+    "n": 1
+   },
+   {
+    "from": "phenotype",
+    "rel": "associated with",
+    "to": "drug",
+    "n": 1
+   },
+   {
+    "from": "drug",
+    "rel": "associated with",
+    "to": "phenotype",
+    "n": 1
+   },
+   {
+    "from": "phenotype",
+    "rel": "phenotype present",
+    "to": "disease",
+    "n": 1
+   }
+  ],
+  "note": "Node and relation TYPES of the atlas graph, counted on a sample. No guideline, section, drug or organization of that sample is published."
+ },
+ "graph": {
+  "nodes": 102696,
+  "edges": 15402707,
+  "node_types": {
+   "gene": 30574,
+   "biological_process": 21428,
+   "drug": 13116,
+   "molecular_function": 9044,
+   "phenotype": 7788,
+   "disease": 6518,
+   "guideline": 6169,
+   "cellular_component": 3162,
+   "pathway": 2685,
+   "anatomy": 1481,
+   "exposure": 731
+  },
+  "relation_types": {
+   "associated with": 7629386,
+   "expression present": 4541536,
+   "synergistic interaction": 1174674,
+   "expression absent": 1135091,
+   "interacts with": 724119,
+   "indication": 56590,
+   "is_a": 47107,
+   "parent": 19943,
+   "contraindication": 18530,
+   "phenotype present": 16410,
+   "guideline_disease": 12580,
+   "target": 12466,
+   "enzyme": 4885,
+   "transporter": 2779,
+   "off-label use": 1102,
+   "guideline_drug": 989,
+   "INHIBITOR": 847,
+   "carrier": 716,
+   "linked to": 697,
+   "POSITIVE ALLOSTERIC MODULATOR": 564,
+   "AGONIST": 499,
+   "ANTAGONIST": 475,
+   "BLOCKER": 241,
+   "adverse drug reaction": 203,
+   "POSITIVE MODULATOR": 108,
+   "MODULATOR": 35,
+   "PARTIAL AGONIST": 35,
+   "STABILISER": 21,
+   "NEGATIVE ALLOSTERIC MODULATOR": 17,
+   "ALLOSTERIC ANTAGONIST": 16,
+   "OPENER": 10,
+   "BINDING AGENT": 8,
+   "ACTIVATOR": 7,
+   "RELEASING AGENT": 6,
+   "INVERSE AGONIST": 6,
+   "SUBSTRATE": 3,
+   "NEGATIVE MODULATOR": 3,
+   "DEGRADER": 2,
+   "OTHER": 1
+  }
+ }
+}

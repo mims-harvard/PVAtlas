@@ -110,3 +110,10 @@ venv/
 
 # local-only denylist for tools/check_release.sh
 tools/legacy_names.txt
+
+# The blanket *.json rule above is what has kept data out of this repository,
+# so the two files the site is served from are named here as the one
+# exception. They hold citations and counts and nothing of any document, and
+# tests/check_site.py re-reads them on every `make check` to prove it.
+!docs/data/catalog.json
+!docs/data/stats.json
