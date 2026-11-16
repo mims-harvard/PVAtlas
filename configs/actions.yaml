@@ -20,7 +20,7 @@ tools:
   # GUIDELINES (regulatory + clinical)
   # ═══════════════════════════════════════════════════════════════════
 
-  - class_name: "pvigil.tools.query_actions.PVAtlasQueryTool"
+  - class_name: "pvigil.actions.query_actions.PVAtlasQueryTool"
     config:
       type: native
       server_url: "http://localhost:8011"
@@ -70,7 +70,7 @@ tools:
           required:
             - query
 
-  - class_name: "pvigil.tools.query_actions.PVAtlasQueryTool"
+  - class_name: "pvigil.actions.query_actions.PVAtlasQueryTool"
     config:
       type: native
       server_url: "http://localhost:8011"
@@ -123,7 +123,7 @@ tools:
   # DRUG INFORMATION (label + pharmacology)
   # ═══════════════════════════════════════════════════════════════════
 
-  - class_name: "pvigil.tools.query_actions.PVAtlasQueryTool"
+  - class_name: "pvigil.actions.query_actions.PVAtlasQueryTool"
     config:
       type: native
       server_url: "http://localhost:8011"
@@ -186,7 +186,7 @@ tools:
           required:
             - drug
 
-  - class_name: "pvigil.tools.query_actions.PVAtlasQueryTool"
+  - class_name: "pvigil.actions.query_actions.PVAtlasQueryTool"
     config:
       type: native
       server_url: "http://localhost:8011"
@@ -233,7 +233,7 @@ tools:
   # SAFETY KNOWLEDGE (Knowledge Graph)
   # ═══════════════════════════════════════════════════════════════════
 
-  - class_name: "pvigil.tools.query_actions.PVAtlasQueryTool"
+  - class_name: "pvigil.actions.query_actions.PVAtlasQueryTool"
     config:
       type: native
       server_url: "http://localhost:8011"
@@ -278,7 +278,7 @@ tools:
           required:
             - drug
 
-  - class_name: "pvigil.tools.query_actions.PVAtlasQueryTool"
+  - class_name: "pvigil.actions.query_actions.PVAtlasQueryTool"
     config:
       type: native
       server_url: "http://localhost:8011"
@@ -325,7 +325,7 @@ tools:
           required:
             - drug
 
-  - class_name: "pvigil.tools.query_actions.PVAtlasQueryTool"
+  - class_name: "pvigil.actions.query_actions.PVAtlasQueryTool"
     config:
       type: native
       server_url: "http://localhost:8011"
@@ -374,7 +374,7 @@ tools:
   # SIGNAL DETECTION & MEDICAL CODING
   # ═══════════════════════════════════════════════════════════════════
 
-  - class_name: "pvigil.tools.query_actions.PVAtlasQueryTool"
+  - class_name: "pvigil.actions.query_actions.PVAtlasQueryTool"
     config:
       type: native
       server_url: "http://localhost:8011"
@@ -419,7 +419,7 @@ tools:
           required:
             - drug
 
-  - class_name: "pvigil.tools.query_actions.PVAtlasQueryTool"
+  - class_name: "pvigil.actions.query_actions.PVAtlasQueryTool"
     config:
       type: native
       server_url: "http://localhost:8011"
