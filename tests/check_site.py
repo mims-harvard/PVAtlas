@@ -22,7 +22,7 @@ def main() -> int:
     cat = json.loads((DOCS / "data" / "catalog.json").read_text())
     stats = json.loads((DOCS / "data" / "stats.json").read_text())
     blob = (DOCS / "data" / "catalog.json").read_text() + (DOCS / "data" / "stats.json").read_text()
-    js = (DOCS / "assets" / "app.js").read_text()
+    js = "".join(f.read_text() for f in sorted((DOCS / "assets").glob("*.js")))
     html = (DOCS / "index.html").read_text()
 
     checks = [

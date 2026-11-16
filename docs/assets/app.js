@@ -40,7 +40,19 @@
     $$('#tabs .tab-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === name); });
     if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
     window.scrollTo(0, 0);
-    setTimeout(resizeCharts, 30);
+    setTimeout(function () { resizeCharts(); replayCharts('tab-' + name); }, 30);
+  }
+  /* A chart in a hidden pane was laid out at zero width and never got to draw
+     itself. Re-setting its option on the way in gives it its entry animation,
+     which is also the cheapest way to say that this is measured data. */
+  function replayCharts(paneId) {
+    if (REDUCE) return;
+    var pane = document.getElementById(paneId);
+    if (!pane) return;
+    Object.keys(ECH).forEach(function (k) {
+      var el = $(k);
+      if (el && pane.contains(el) && OPTS[k]) ECH[k].setOption(OPTS[k], true);
+    });
   }
   $('#tabs').addEventListener('click', function (e) {
     var b = e.target.closest('.tab-btn');
@@ -56,13 +68,21 @@
   window.addEventListener('hashchange', function () { show((location.hash || '#overview').slice(1)); });
 
   /* ── charts ─────────────────────────────────────────────────────────── */
-  var ECH = {};
+  var ECH = {}, OPTS = {};
+  var REDUCE = window.matchMedia &&
+               window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function chart(id, option) {
     var el = $(id);
     if (!el || !window.echarts) return;
+    if (!REDUCE) {
+      option.animationDuration = 850;
+      option.animationEasing = 'cubicOut';
+      option.animationDelay = function (i) { return i * 32; };
+    }
     var c = echarts.init(el);
     c.setOption(option);
     ECH[id] = c;
+    OPTS[id] = option;
   }
   var AX = { axisLine: { lineStyle: { color: '#E2E8F0' } },
              axisLabel: { color: '#64748B', fontSize: 11 },
@@ -90,6 +110,33 @@
   }
 
   /* ── overview ───────────────────────────────────────────────────────── */
+  /* The six numbers at the top are the first thing a reader looks at, so each
+     counts up once, when it first comes into view. A value that is not a plain
+     number, such as 1.1M+, is left as it is. */
+  function runCount(el) {
+    var want = el.dataset.v, n = Number(want.replace(/,/g, ''));
+    if (!isFinite(n) || n <= 0) return;
+    var dur = 900 + Math.min(600, Math.log(n) / Math.LN10 * 180), t0 = null;
+    function step(t) {
+      if (t0 === null) t0 = t;
+      var k = Math.min(1, (t - t0) / dur);
+      el.textContent = k < 1 ? fmt(Math.round(n * (1 - Math.pow(1 - k, 3)))) : want;
+      if (k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  function countUp() {
+    if (REDUCE || !window.IntersectionObserver) return;
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        runCount(e.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    $$('#statrow .stat-n').forEach(function (c) { io.observe(c); });
+  }
+
   function overview(S) {
     var cells = [
       ['Guidelines', fmt(S.corpus_as_measured.guidelines),
@@ -102,10 +149,11 @@
     ];
     $('#statrow').innerHTML = cells.map(function (c, i) {
       return '<div class="stat-card"><div class="small-caps">' + esc(c[0]) + '</div>' +
-             '<div class="text-2xl md:text-3xl font-semibold mt-1" style="color:' +
-             PAL[i % PAL.length] + '">' + esc(c[1]) + '</div>' +
+             '<div class="stat-n text-2xl md:text-3xl font-semibold mt-1" style="color:' +
+             PAL[i % PAL.length] + '" data-v="' + esc(c[1]) + '">' + esc(c[1]) + '</div>' +
              '<div class="text-xs text-muted mt-1 leading-snug">' + esc(c[2]) + '</div></div>';
     }).join('');
+    countUp();
 
     /* One stacked bar instead of a bar and a donut: the same two numbers, in
        the place where they say something -- which organizations write
@@ -151,8 +199,8 @@
               fmt(tail) + '</span></span>' : '') +
       '<p class="text-xs text-muted mt-2 w-full leading-snug">' + fmt(rtot) +
       ' guidelines carry a region. A query keeps the region of the case together with the ' +
-      'guidelines tagged global, so a regional filter adds the local rules rather than ' +
-      'removing the international ones.</p>';
+      'global bodies, so the filter adds the local rules rather than removing the ' +
+      'international ones.</p>';
 
     var yrs = Object.keys(S.by_year).filter(function (y) { return +y >= 1990 && +y <= 2025; }).sort();
     chart('#ch-year', {
@@ -178,44 +226,38 @@
              ['Recovered in a second pass', '2,323'], ['Tables kept', '25,665'],
              ['Regions', '12'], ['Regulators with their own', '7']],
       body: 'Each guideline is tagged with the region where it applies. ICH, CIOMS and WHO are ' +
-            'tagged global and kept for every case, whatever the country of the report.',
+            'tagged global and kept for every case.',
       when: 'publication year of the guideline', dated: true,
-      nope: 'The text is copyrighted by the body that issued it. The pipeline that turns a ' +
-            'guideline into a searchable section tree is published; no guideline text, no ' +
-            'section, no section outline and no index built from one.' },
+      nope: 'The text belongs to the body that issued it. The pipeline is published; no ' +
+            'guideline text, section, outline or index built from one.' },
     { name: 'Drug labels', live: 'queried live', color: '#0EA5E9',
       n: '3', unit: 'label sources, queried during the episode',
       rows: [['openFDA', 'FDA Structured Product Labeling'],
              ['DailyMed', 'the original SPL files'],
              ['EMA', 'summaries of product characteristics']],
-      body: 'The reference safety information of a drug is its prescribing information, and it ' +
-            'is what decides whether a reaction is expected. Drug names are normalized to one ' +
-            'ingredient through RxNav and RxNorm first, since a case may name a brand, a salt ' +
-            'form or a non-English spelling.',
-      when: 'effective date of the label version, so the label is the one in force on the date ' +
-            'of the case and not today’s', dated: true },
+      body: 'The prescribing information is what decides whether a reaction is expected. Drug ' +
+            'names are normalized to one ingredient through RxNav and RxNorm first, since a case ' +
+            'may name a brand, a salt form or a non-English spelling.',
+      when: 'effective date of the version in force on the date of the case', dated: true },
     { name: 'Case safety reports', live: 'live, and one private corpus', color: '#8B5CF6',
       n: '1.1M+', unit: 'reports from over 200 countries',
       rows: [['FAERS, through openFDA', '~28M since 2004'],
              ['Marketing authorization holder', '4.5M, 2000–2022'],
              ['Counts returned', 'N, n_drug, n_AE, n_drug,AE']],
-      body: 'A FAERS query returns the four counts disproportionality analysis needs, from which ' +
-            'PRR, ROR and IC follow. The holder’s database records far more about each ' +
-            'case: the history and characteristics of the patient, the concomitant and suspected ' +
-            'drugs, the outcomes at follow-up and the reporter’s narrative.',
+      body: 'A FAERS query returns the four counts disproportionality analysis needs. The ' +
+            'holder’s database records far more per case: the patient, the concomitant and ' +
+            'suspected drugs, the outcomes at follow-up and the reporter’s narrative.',
       when: 'receipt date of the report', dated: true,
-      nope: 'That database is private and was handled under the de-identification and security ' +
-            'terms of a data use agreement. Nothing derived from it is in this repository.' },
+      nope: 'Private, held under a data use agreement. Nothing derived from it is in this ' +
+            'repository.' },
     { name: 'MedDRA', live: 'fixed snapshot, one version', color: '#14B8A6',
       n: '91,317', unit: 'distinct MedDRA codes, through UMLS',
       rows: [['Preferred terms', '26,641'], ['Lowest level terms', '79,661'],
              ['High level terms', '1,738'], ['High level group terms', '337'],
              ['System organ classes', '27'], ['Standardised queries', '230']],
-      body: 'With the full chain from each preferred term upward and the siblings under each ' +
-            'high level term. Those are counts of terms, not of codes: MedDRA reuses a code at ' +
-            'more than one level.',
-      when: 'nothing. A dictionary has no per-record date; the answer reports the cutoff and ' +
-            'says it filtered nothing', dated: false,
+      body: 'The full chain from each preferred term upward, with the siblings under each high ' +
+            'level term. Counts of terms, not of codes.',
+      when: 'nothing: a dictionary has no per-record date, and the answer says so', dated: false,
       nope: 'MedDRA and UMLS are licensed. Obtain them from the MSSO and the NLM directly.' },
     { name: 'Drug safety associations', live: 'fixed snapshot', color: '#F59E0B',
       n: '1,255,810', unit: 'associations in the curated graph',
@@ -237,7 +279,7 @@
   ];
 
   function records() {
-    $('#records').innerHTML = RECORDS.map(function (r) {
+    $('#record-cards').innerHTML = RECORDS.map(function (r) {
       return '<div class="card rec">' +
         '<div class="flex items-start justify-between gap-3">' +
           '<h3 class="text-lg font-semibold" style="color:' + r.color + '">' + esc(r.name) + '</h3>' +
@@ -254,38 +296,36 @@
   }
 
   /* ── actions and rules ──────────────────────────────────────────────── */
-  var GROUPS = [
-    ['Guidelines', '#4F46E5', [
-      ['search_pv_guideline', '[G_…]',
-       'Causality criteria (WHO-UMC, Naranjo), seriousness and expectedness (ICH E2A), expedited reporting timelines, RUCAM and DILI scoring, signal detection methodology, MedDRA coding principles.',
-       'publication year of the guideline', true],
-      ['search_clinical_guideline', '[G_…]',
-       'Clinical disease-management guidance, for when the question is whether the care described in the case was what the condition calls for.',
-       'publication year of the guideline', true]]],
-    ['Drug records', '#0EA5E9', [
-      ['search_drug_label', '[L_…]',
-       'The official label: adverse reactions, interactions, contraindications, boxed warnings, use in pregnancy and in children, indications. Authoritative for whether a reaction is listed.',
-       'effective date of the label version, so you get the label in force on the date of the case', true],
-      ['lookup_drug_pharmacology', '[L_…] [K_…]',
-       'Targets, pathways, tissues and processes, for the mechanistic half of a causality argument.',
-       'nothing. One graph snapshot, with no per-record date', false],
-      ['search_drug_adverse_effects', '[K_…]',
-       'Known drug-event associations beyond the label, from the curated graph.',
-       'nothing. One graph snapshot, with no per-record date', false],
-      ['search_drug_interactions', '[K_…]',
-       'Interactions between a suspect drug and the concomitant medication of the case.',
-       'nothing in the graph, which is one snapshot; any label passage returned alongside it is bounded by its effective date', false],
-      ['search_drug_class_safety', '[K_…]',
-       'Whether the same reaction is reported for other drugs of the class, which is how a class effect is distinguished from a drug-specific one.',
-       'nothing. One graph snapshot, with no per-record date', false]]],
-    ['Case reports', '#8B5CF6', [
-      ['search_faers_signal', '[F_…]',
-       'FAERS through openFDA: reactions, counts, and the four counts from which PRR, ROR and IC follow.',
-       'receipt date of the report, so the counts are the ones a reviewer would have seen on the date of the case', true]]],
-    ['Coding', '#14B8A6', [
-      ['lookup_meddra_code', '[M_…]',
-       'The MedDRA chain for a term: the preferred term, its high level term and group, and its system organ class.',
-       'nothing. MedDRA is a dictionary at one version; the answer reports the cutoff and says it filtered nothing', false]]]
+  /* One flat list: group, colour, name, reference-id shape, what it queries,
+     what the cutoff lands on, and whether the source carries a date at all. */
+  var ACTS = [
+    ['Guidelines', '#4F46E5', 'search_pv_guideline', '[G_…]',
+     'Causality criteria, seriousness and expectedness, expedited reporting timelines, RUCAM and DILI scoring, signal detection, MedDRA coding.',
+     'publication year of the guideline', true],
+    ['Guidelines', '#4F46E5', 'search_clinical_guideline', '[G_…]',
+     'Disease-management guidance, for when the question is whether the care in the case was what the condition calls for.',
+     'publication year of the guideline', true],
+    ['Drug records', '#0EA5E9', 'search_drug_label', '[L_…]',
+     'Adverse reactions, interactions, contraindications, boxed warnings, use in pregnancy and in children. Authoritative for whether a reaction is listed.',
+     'effective date of the version in force on the date of the case', true],
+    ['Drug records', '#0EA5E9', 'lookup_drug_pharmacology', '[L_…] [K_…]',
+     'Targets, pathways, tissues and processes, for the mechanistic half of a causality argument.',
+     'nothing: one graph snapshot, no per-record date', false],
+    ['Drug records', '#0EA5E9', 'search_drug_adverse_effects', '[K_…]',
+     'Known drug-event associations beyond the label, from the curated graph.',
+     'nothing: one graph snapshot, no per-record date', false],
+    ['Drug records', '#0EA5E9', 'search_drug_interactions', '[K_…]',
+     'Interactions between a suspect drug and the concomitant medication of the case.',
+     'nothing in the graph; a label passage returned alongside it is bounded by its effective date', false],
+    ['Drug records', '#0EA5E9', 'search_drug_class_safety', '[K_…]',
+     'Whether the same reaction is reported for other drugs of the class — a class effect, or a drug-specific one.',
+     'nothing: one graph snapshot, no per-record date', false],
+    ['Case reports', '#8B5CF6', 'search_faers_signal', '[F_…]',
+     'FAERS through openFDA: reactions, and the four counts from which PRR, ROR and IC follow.',
+     'receipt date of the report, so the counts are those a reviewer would have seen', true],
+    ['Coding', '#14B8A6', 'lookup_meddra_code', '[M_…]',
+     'The chain for a term: preferred term, high level term and group, system organ class.',
+     'nothing: a dictionary at one version, and the answer says so', false]
   ];
   var REFIDS = [['[G_…]', 'a guideline section'], ['[L_…]', 'a drug label section'],
                 ['[K_…]', 'a node or relation of the graph'], ['[F_…]', 'a FAERS result'],
@@ -300,19 +340,17 @@
   ];
 
   function actions() {
-    $('#actions').innerHTML = GROUPS.map(function (g) {
-      return '<h3 class="text-xl font-semibold mt-8 mb-3" style="color:' + g[1] + '">' +
-        esc(g[0]) + '</h3><div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">' +
-        g[2].map(function (a) {
-          return '<div class="card flex flex-col gap-2">' +
-            '<div class="flex items-baseline gap-2 flex-wrap">' +
-            '<code class="font-mono text-sm font-semibold" style="color:var(--ink)">' + esc(a[0]) +
-            '</code><span class="tool-badge">' + esc(a[1]) + '</span></div>' +
-            '<p class="text-sm leading-relaxed">' + esc(a[2]) + '</p>' +
-            '<div class="when ' + (a[4] ? 'dated' : 'undated') + '">' + CAL + '<span>Bounded by ' +
-            (a[4] ? 'the ' : '') + esc(a[3]) + '</span></div></div>';
-        }).join('') + '</div>';
-    }).join('');
+    $('#action-grid').innerHTML =
+      '<div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">' + ACTS.map(function (a) {
+        return '<div class="card flex flex-col gap-2">' +
+          '<div class="small-caps" style="color:' + a[1] + '">' + esc(a[0]) + '</div>' +
+          '<div class="flex items-baseline gap-2 flex-wrap">' +
+          '<code class="font-mono text-sm font-semibold" style="color:var(--ink)">' + esc(a[2]) +
+          '</code><span class="tool-badge">' + esc(a[3]) + '</span></div>' +
+          '<p class="text-sm leading-relaxed">' + esc(a[4]) + '</p>' +
+          '<div class="when ' + (a[6] ? 'dated' : 'undated') + '">' + CAL + '<span>Bounded by ' +
+          (a[6] ? 'the ' : '') + esc(a[5]) + '</span></div></div>';
+      }).join('') + '</div>';
 
     $('#refids').innerHTML = REFIDS.map(function (r) {
       return '<div class="flex items-baseline gap-2 text-sm">' +
@@ -349,20 +387,17 @@
   /* ── pipeline ───────────────────────────────────────────────────────── */
   var STEPS = [
     ['Parse', 'PDF → Markdown → section tree',
-     'Each guideline is converted to Markdown. The conversion loses heading levels, so the ' +
-     'section structure is rebuilt while parsing, and HTML tables are kept.',
+     'Converted to Markdown, which loses heading levels, so the section structure is rebuilt ' +
+     'while parsing. HTML tables are kept.',
      [['Guidelines', '4,078'], ['Sections', '299,850'], ['Tables', '25,665']]],
     ['Mark', 'useful, or not — nothing deleted',
-     'An LLM reads each section and decides whether it carries clinical or safety content as ' +
-     'opposed to a table of contents, a reference list or a version note. Sections under 50 ' +
-     'characters are marked without a call. A second pass recovers PV sections the first missed, ' +
-     'by matching titles and paths against a fixed list of regulatory terms — ICH E2A to ' +
-     'E2F, PSUR, PBRER, RMP, ICSR, RUCAM, WHO-UMC, MedDRA, benefit-risk.',
+     'An LLM decides whether a section carries clinical or safety content, as opposed to a ' +
+     'table of contents, a reference list or a version note. A second pass recovers PV sections ' +
+     'the first missed, by matching titles against a fixed list of regulatory terms.',
      [['Marked useful', '146,956'], ['Recovered in pass 2', '2,323'], ['Deleted', 'nothing']]],
     ['Index', 'MedCPT embeddings in FAISS',
-     'Every section is embedded with MedCPT and stored in a FAISS index. All sections are ' +
-     'embedded; the usefulness mark is applied when a query is answered, not when the index is ' +
-     'built.',
+     'Every section is embedded with MedCPT and stored in FAISS. The usefulness mark is ' +
+     'applied when a query is answered, not when the index is built.',
      [['Embedded', 'all 299,850'], ['Encoder', 'MedCPT'], ['Index', 'FAISS']]]
   ];
   var W1 = [['Guideline description', 0.5], ['Keyword match', 0.3], ['Title match', 0.2],
