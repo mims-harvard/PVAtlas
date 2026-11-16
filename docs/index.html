@@ -1,111 +1,306 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PVAtlas</title>
-<meta name="description" content="PVAtlas is a global pharmacovigilance environment an agent can act in: guidelines, drug labels, case safety reports, MedDRA and a drug safety graph, reachable through nine query actions, every one of them bound by the date and the region of the case.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-13 -15 30 32'%3E%3Ccircle cx='0' cy='-0.5' r='12' fill='%23FFFFFF' stroke='%232E5E7E' stroke-width='1.2'/%3E%3Cellipse cx='0' cy='-0.5' rx='5' ry='12' fill='none' stroke='%232E5E7E' stroke-width='0.9'/%3E%3Cpath d='M-12 -0.5 H12 M-10.2 -6.8 H10.2 M-10.2 5.8 H10.2' fill='none' stroke='%232E5E7E' stroke-width='0.9'/%3E%3Ccircle cx='10.5' cy='10.5' r='5.2' fill='%23FFFFFF' stroke='%232E5E7E' stroke-width='0.85'/%3E%3Cpath d='M8.2 8.7 H12.8 M8.2 10.6 H12.8 M8.2 12.5 H11' fill='none' stroke='%23C2607E' stroke-width='1.05' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/site.css">
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PVAtlas — a global pharmacovigilance environment</title>
+<meta name="description" content="PVAtlas brings the records a drug safety reviewer consults into one environment an agent can act in: guidelines, drug labels, case safety reports, MedDRA and a drug safety graph, through nine query actions, every one of them bound by the date and the region of the case."/>
+<link rel="icon" type="image/png" href="assets/logo-pvatlas.png"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<script src="https://unpkg.com/cytoscape@3.30.2/dist/cytoscape.min.js"></script>
+<script src="https://unpkg.com/layout-base@2.0.1/layout-base.js"></script>
+<script src="https://unpkg.com/cose-base@2.2.0/cose-base.js"></script>
+<script src="https://unpkg.com/cytoscape-fcose@2.2.0/cytoscape-fcose.js"></script>
+<script src="https://unpkg.com/webcola@3.4.0/WebCola/cola.min.js"></script>
+<script src="https://unpkg.com/cytoscape-cola@2.5.1/cytoscape-cola.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0"></script>
+<link rel="stylesheet" href="assets/style.css">
+<script>
+  tailwind.config = { theme: { extend: {
+    fontFamily: { sans: ['Inter','system-ui','sans-serif'], mono: ['IBM Plex Mono','monospace'] },
+    colors: { paper:'#FFFFFF','paper-dim':'#FAFAFA', ink:'#0A0A0A','ink-soft':'#171717',
+              text:'#262626', muted:'#737373', hairline:'#E5E5E5',
+              accent:'#0A0A0A', highlight:'#E67B2B' } } } }
+</script>
+<style>
+  /* The catalogue is a long list; keep the rows cheap and the header sticky. */
+  .cat-row{display:grid;grid-template-columns:minmax(0,1fr) 7rem 5.5rem 4rem;gap:1rem;
+           padding:.7rem 1rem;border-bottom:1px solid var(--hairline);align-items:baseline}
+  .cat-row:hover{background:var(--bg-soft)}
+  .cat-head{position:sticky;top:0;background:#fff;z-index:2;font-size:.68rem;letter-spacing:.09em;
+            text-transform:uppercase;color:var(--subtle);font-weight:600}
+  .facet{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .7rem;border-radius:999px;
+         border:1px solid var(--hairline);font-size:.78rem;cursor:pointer;background:#fff;color:var(--text)}
+  .facet[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .orgdot{width:1.65rem;height:1.65rem;border-radius:999px;display:inline-flex;align-items:center;
+          justify-content:center;font-size:.62rem;font-weight:700;color:#fff;flex:none}
+  @media (max-width:760px){
+    /* One citation per block, with the organization, region and year on a
+       single meta line rather than three stacked ones. */
+    .cat-row{display:block;padding:.65rem 1rem}
+    .cat-row > span:nth-child(n+2){display:inline;font-size:.75rem;color:var(--muted)}
+    .cat-row > span:nth-child(n+3)::before{content:" \00b7 ";color:var(--fade)}
+    .cat-head{display:none}
+  }
+</style>
 </head>
-<body>
-<nav class="pvnav" aria-label="Site"><div class="pvnav-in"><a class="pvnav-brand" href="index.html"><svg width="26" height="28" viewBox="-13 -15 30 32" aria-hidden="true"><circle cx="0" cy="-0.5" r="12" fill="#FFFFFF" stroke="#2E5E7E" stroke-width="1.2"></circle><ellipse cx="0" cy="-0.5" rx="5" ry="12" fill="none" stroke="#2E5E7E" stroke-width="0.9"></ellipse><path d="M-12 -0.5 H12 M-10.2 -6.8 H10.2 M-10.2 5.8 H10.2" fill="none" stroke="#2E5E7E" stroke-width="0.9"></path><circle cx="10.5" cy="10.5" r="5.2" fill="#FFFFFF" stroke="#2E5E7E" stroke-width="0.85"></circle><path d="M8.2 8.7 H12.8 M8.2 10.6 H12.8 M8.2 12.5 H11" fill="none" stroke="#C2607E" stroke-width="1.05" stroke-linecap="round"></path></svg>PVAtlas</a><div class="pvnav-links"><a href="index.html" aria-current="page">Overview</a><a href="records.html">Records</a><a href="actions.html">Actions</a><a href="rules.html">Rules</a><a href="cite.html">Cite</a></div></div></nav>
-<main>
-<section class="stack narrow">
-  <span class="eyebrow">An environment, not a dataset</span>
-  <h1>The records a drug safety reviewer consults, in one place, under the rules of the case.</h1>
-  <p>Assessing one case safety report means reading the label of the drug, the earlier
-  reports of the same drug and event, the MedDRA terms, and the guidelines of the country
-  the report came from. Those live in separate systems, and many guidelines exist only as
-  PDF files. PVAtlas brings them together as an environment an agent can act in:
-  <strong>records</strong> it can observe, <strong>nine actions</strong> it can take,
-  <strong>rules</strong> that bound every query to the date and the region of the case,
-  and <strong>verifiers</strong> that check each reasoning step against what the queries
-  actually returned.</p>
-  <p class="small"><a href="https://github.com/mims-harvard/PVigil">PVigil</a> is the agent trained in it.</p>
-  <div class="cta">
-    <a class="btn primary" href="https://github.com/mims-harvard/PVAtlas">PVAtlas on GitHub</a>
-    <a class="btn" href="https://github.com/mims-harvard/PVigil">PVigil, the agent</a>
+<body class="font-sans bg-paper text-text antialiased">
+
+<header class="sticky top-0 z-40 backdrop-blur-md bg-white/80 border-b border-slate-200">
+  <div class="max-w-[1500px] mx-auto px-6 md:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-4">
+      <img src="assets/logo-pvatlas.png" alt="PVAtlas" class="h-12 w-auto" style="mix-blend-mode:multiply"/>
+      <div class="text-xs text-muted border-l border-hairline pl-4 leading-tight">
+        Zitnik Lab<br>Harvard Medical School
+      </div>
+    </div>
+    <nav class="flex flex-wrap gap-1" id="tabs">
+      <button class="tab-btn active" data-tab="overview">Overview</button>
+      <button class="tab-btn" data-tab="graph">Knowledge graph</button>
+      <button class="tab-btn" data-tab="catalog">Catalogue</button>
+      <button class="tab-btn" data-tab="rules">Rules</button>
+      <button class="tab-btn" data-tab="cite">Cite &amp; notice</button>
+    </nav>
+    <a class="btn-secondary text-sm" href="https://github.com/mims-harvard/PVAtlas">GitHub</a>
+  </div>
+</header>
+
+<main class="max-w-[1500px] mx-auto px-6 md:px-8 pb-24">
+
+<!-- ─────────────────────────────── overview ───────────────────────────── -->
+<section id="tab-overview" class="tabpane">
+  <div class="pt-12 pb-8 max-w-4xl">
+    <p class="small-caps">An environment, not a dataset</p>
+    <h1 class="text-4xl md:text-5xl font-semibold leading-tight mt-3">
+      The records a drug safety reviewer consults, in one place, under the rules of the case.
+    </h1>
+    <p class="mt-5 text-lg leading-relaxed">
+      Assessing one case safety report means reading the label of the drug, the earlier reports
+      of the same drug and event, the MedDRA terms, and the guidelines of the country the report
+      came from. Those live in separate systems, and many guidelines exist only as PDF files.
+      PVAtlas brings them together as an environment an agent can act in: <strong>records</strong>
+      it can observe, <strong>nine actions</strong> it can take, <strong>rules</strong> that bound
+      every query to the date and the region of the case, and <strong>verifiers</strong> that check
+      each reasoning step against what the queries actually returned.
+    </p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a class="btn-primary" href="https://github.com/mims-harvard/PVAtlas">PVAtlas on GitHub</a>
+      <a class="btn-secondary" href="https://github.com/mims-harvard/PVigil">PVigil, the agent trained in it</a>
+    </div>
+  </div>
+
+  <div id="statrow" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-10"></div>
+
+  <div class="card mb-10">
+    <div class="card-title">What this site publishes</div>
+    <p class="text-sm leading-relaxed mt-2">
+      A citation for each guideline in the corpus — title, issuing organization, region, year and
+      a link to the publisher's own page — together with counts of what the corpus and the graph
+      contain. <strong>No guideline text, no section outline and no summary of any document is
+      published here</strong>, and the processed corpus is not released. What is released is the
+      code that produces it. The counts below describe the corpus as measured; counting a document
+      is not redistributing it.
+    </p>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-6">
+    <div class="card"><div class="card-title">Pharmacovigilance and clinical guidelines</div>
+      <div id="ch-pv" style="height:300px"></div></div>
+    <div class="card"><div class="card-title">Issuing organizations</div>
+      <div id="ch-org" style="height:300px"></div></div>
+    <div class="card"><div class="card-title">Region each guideline applies to</div>
+      <div id="ch-reg" style="height:300px"></div></div>
+    <div class="card"><div class="card-title">Year of publication</div>
+      <div id="ch-year" style="height:300px"></div></div>
+  </div>
+
+  <div class="card mt-6">
+    <div class="card-title">The drug safety graph</div>
+    <p class="text-sm text-muted mt-1">Node types of the biomedical graph the environment queries,
+      by number of nodes.</p>
+    <div id="ch-kg" style="height:280px"></div>
   </div>
 </section>
 
-<div class="band">
-  <div class="grid">
-    <div class="stat"><b>1.1M+</b><span>case safety reports, from over 200 countries and territories</span></div><div class="stat"><b>4,078</b><span>guidelines from 19 organizations, parsed into 299,850 sections</span></div><div class="stat"><b>9</b><span>query actions, every one of them bound by the date of the case</span></div><div class="stat"><b>1.26M</b><span>drug safety associations over 11,436 drugs</span></div>
+<!-- ───────────────────────────────── graph ────────────────────────────── -->
+<section id="tab-graph" class="tabpane hidden">
+  <div class="pt-10 pb-6 max-w-3xl">
+    <h2 class="text-3xl font-semibold">Knowledge graph</h2>
+    <p class="mt-3 leading-relaxed">
+      How the atlas is wired: an organization publishes a guideline, a guideline contains sections,
+      a drug is mentioned in a guideline and indicated for a disease, a gene associates with a
+      disease. Drag a node to feel the physics.
+    </p>
+    <p class="mt-3 text-sm text-muted">
+      This is the <strong>schema</strong>, not the contents. Each circle is a kind of node and each
+      link a kind of relation, sized by how often it occurs. No guideline, section, drug or
+      organization of the graph is published on this site.
+    </p>
   </div>
-</div>
-
-<section>
-  <h2>The four parts</h2>
-  <div class="grid-2x2">
-    <div class="card">
-      <span class="eyebrow">Records</span>
-      <h3>Six kinds of source</h3>
-      <p class="small">Guidelines, drug labels, case safety reports, MedDRA, drug safety
-      associations and drug pharmacology. Three are queried live; three are held as a
-      fixed snapshot.</p>
-      <p class="small"><a href="records.html">What the environment holds &rarr;</a></p>
+  <div class="grid lg:grid-cols-[18rem_1fr] gap-6">
+    <div class="flex flex-col gap-4">
+      <div class="card"><div class="card-title">Node types</div><div id="g-legend" class="mt-2"></div></div>
+      <div class="card"><div class="card-title">Controls</div>
+        <div class="flex flex-col gap-2 mt-2">
+          <button class="btn-secondary" id="g-fit">Fit to view</button>
+          <button class="btn-secondary" id="g-relayout">Re-layout</button>
+        </div>
+      </div>
+      <div class="card"><div class="card-title">Relation types</div>
+        <div id="g-rels" class="mt-2 text-sm"></div></div>
     </div>
-    <div class="card">
-      <span class="eyebrow">Actions</span>
-      <h3>Nine query actions</h3>
-      <p class="small">Two guideline searches, five drug-record searches, one case-report
-      search and one MedDRA lookup. One config file holds their schemas, and it is the
-      same file the agent is given, so what an action advertises and what the server
-      serves cannot drift apart.</p>
-      <p class="small"><a href="actions.html">The nine actions, and what dates each &rarr;</a></p>
-    </div>
-    <div class="card rule">
-      <span class="eyebrow">Rules of the episode</span>
-      <h3>Region, and date</h3>
-      <p class="small">A query keeps the guidelines of the region of the case together
-      with the ones tagged global. And no action returns a record dated after the case.
-      Neither is a parameter the agent may choose.</p>
-      <p class="small"><a href="rules.html">How the two rules are applied &rarr;</a></p>
-    </div>
-    <div class="card">
-      <span class="eyebrow">Verifiers</span>
-      <h3>Records, never free text</h3>
-      <p class="small">Every answer is a record carrying its passage, its source and an
-      identifier built from the real source keys rather than a running counter. The same
-      source keeps the same identifier in every turn, and an identifier no query returned
-      points at nothing. That is what makes the citation check in PVigil's reward mean
-      something.</p>
-    </div>
+    <div class="card kg-canvas-wrap" style="min-height:620px"><div id="g-canvas" style="height:620px"></div></div>
   </div>
 </section>
 
-<section>
-  <h2>Every action is dated</h2>
-  <p>A reviewer assessing a case in March 2021 could not read a label revised in 2023.
-  Neither can the agent. The date of the case is given once, to the client, and every
-  request it makes carries it; the bound goes into the query sent to the source, not into
-  a filter applied afterwards. Each answer reports the cutoff it was served under, which
-  date of its own source the cutoff was applied to, and whether it could filter anything
-  at all &mdash; because a dictionary cannot be filtered by date, and saying so is better
-  than a silence a reader would take for a gate.</p>
-  <pre>from pvatlas.client import PVAtlasClient
-
-# A rule of the episode, not an argument of a call.
-atlas = PVAtlasClient("http://localhost:8010", as_of_date="2021-03-04")
-
-atlas.retrieve_two_stage(query="expedited reporting timeline for a serious "
-                               "unexpected reaction", region="EU")
-atlas.retrieve_drug_label("warfarin", "adverse_reactions")
-atlas.retrieve_faers("warfarin", "haemorrhage")</pre>
-  <p class="small"><a href="rules.html">The rules of an episode &rarr;</a></p>
+<!-- ──────────────────────────────── catalogue ─────────────────────────── -->
+<section id="tab-catalog" class="tabpane hidden">
+  <div class="pt-10 pb-5 max-w-3xl">
+    <h2 class="text-3xl font-semibold">Catalogue</h2>
+    <p class="mt-3 leading-relaxed">
+      Every guideline in the corpus, as a citation. Search the titles, filter by organization or
+      region, and follow any row to the publisher's own page.
+    </p>
+    <p class="mt-3 text-sm text-muted">
+      Titles and bibliographic details only. The section outlines and the summaries that PVAtlas
+      builds from these documents are not published, and one publisher's records are withheld
+      entirely.
+    </p>
+  </div>
+  <input id="c-q" type="search" placeholder="Search titles…"
+         class="w-full md:w-[34rem] px-4 py-3 rounded-xl border border-hairline text-base mb-4"/>
+  <div id="c-facets" class="flex flex-wrap gap-2 mb-2"></div>
+  <div id="c-count" class="text-sm text-muted mb-3"></div>
+  <div class="card !p-0 overflow-hidden">
+    <div class="cat-row cat-head"><span>Title</span><span>Organization</span><span>Region</span><span>Year</span></div>
+    <div id="c-rows"></div>
+  </div>
+  <div class="flex justify-center mt-5"><button id="c-more" class="btn-secondary">Show more</button></div>
 </section>
 
-<section>
-  <h2>What is not here</h2>
-  <p>No data. Not by oversight &mdash; most of it is not ours to give. Guideline text is
-  copyrighted by the body that issued it, the case report corpus is private and held
-  under a data use agreement, MedDRA and UMLS are licensed, and the model weights are not
-  released. What is published is the environment: the pipeline that turns a guideline
-  into a searchable section tree, the retrieval, the actions and the rules. You can read,
-  modify and test it, and rebuild it from guidelines you are entitled to hold.</p>
+<!-- ───────────────────────────────── rules ────────────────────────────── -->
+<section id="tab-rules" class="tabpane hidden">
+  <div class="pt-10 pb-6 max-w-3xl">
+    <h2 class="text-3xl font-semibold">The rules of an episode</h2>
+    <p class="mt-3 leading-relaxed">Two rules bound every query. Neither is a search option, and
+      neither is a parameter the agent chooses. An agent that could widen its own evidence window
+      is not being evaluated on the task you think it is.</p>
+  </div>
+
+  <h3 class="text-xl font-semibold mb-3">Date</h3>
+  <p class="max-w-3xl leading-relaxed mb-4">Every one of the nine actions is bound by the date of
+    the case. A reviewer assessing a case in March 2021 could not read a label revised in 2023, and
+    neither can the agent.</p>
+  <div class="card mb-6 flex justify-center" id="timeline"></div>
+  <p class="max-w-3xl leading-relaxed mb-3">The sources do not share one date field, so the rule
+    lands on a different date in each, and every answer says which one it was applied to:</p>
+  <div class="card !p-0 overflow-hidden mb-6"><table class="w-full text-sm" id="datetable"></table></div>
+  <p class="max-w-3xl text-sm text-muted mb-8">The last two rows are the honest half of the rule.
+    A cutoff cannot filter a dictionary, so those answers report it and state that it filtered
+    nothing, which is better than a silence a reader would take for a gate.</p>
+
+  <div class="grid md:grid-cols-2 gap-5 mb-10">
+    <div class="card"><div class="card-title">The agent never sends the date</div>
+      <p class="text-sm mt-2 leading-relaxed">It belongs to the episode, so it belongs to the
+      client. <code class="font-mono text-xs">PVAtlasClient(…, as_of_date=…)</code> is built once
+      for a case and puts the date on every request it makes. Nine actions and one place to forget
+      it is a bad trade; this way there is none.</p></div>
+    <div class="card"><div class="card-title">The bound goes into the query</div>
+      <p class="text-sm mt-2 leading-relaxed">For FAERS and drug labels it is a
+      <code class="font-mono text-xs">receivedate</code> or
+      <code class="font-mono text-xs">effective_time</code> range sent to openFDA, with the labels
+      sorted so the version in force on the date of the case comes back rather than today's. It is
+      not a filter applied to a result fetched without it.</p></div>
+    <div class="card"><div class="card-title">The cache is part of the rule</div>
+      <p class="text-sm mt-2 leading-relaxed">A cache keyed without the cutoff will serve an earlier
+      episode a result retrieved for a later one, and the gate is undone with no error anywhere.
+      Both caches in the agent's tool layer key on it.</p></div>
+    <div class="card"><div class="card-title">A record that did not exist yet is worse than none</div>
+      <p class="text-sm mt-2 leading-relaxed">An assessment justified by a label revision published
+      after the case is wrong in the way that matters least visibly — it reads as
+      well-grounded.</p></div>
+  </div>
+
+  <h3 class="text-xl font-semibold mb-3">Region</h3>
+  <p class="max-w-3xl leading-relaxed mb-3">Pharmacovigilance rules and clinical guidance apply
+    locally. A reviewer in the United Kingdom follows NICE; one in the United States follows NCCN
+    and FDA guidance. Each guideline is tagged with one of twelve regions.</p>
+  <p class="max-w-3xl leading-relaxed mb-4">When the case states its country, stage one of a
+    guideline query keeps the guidelines of that region <strong>together with</strong> the ones
+    tagged global, which come from ICH, CIOMS and WHO. A regional filter therefore never removes
+    the international standards — it adds the local ones. When the case states no country, the
+    search covers all guidelines.</p>
+  <div class="card max-w-3xl"><div class="card-title">Why the values come from the index</div>
+    <p class="text-sm mt-2 leading-relaxed">Asking for a region that does not exist fails
+    <strong>silently</strong>: the filter matches nothing, falls back to the global guidelines
+    alone, and the agent is handed ICH and WHO text while believing it holds the rules of that
+    country. One hand-written list of 34 region tokens had 27 with no document behind them and was
+    missing all five WHO tokens. The values a query may use therefore come from the index itself.</p>
+  </div>
+
+  <h3 class="text-xl font-semibold mt-10 mb-3">The nine actions, and what dates each</h3>
+  <div id="actions" class="grid md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
 </section>
+
+<!-- ──────────────────────────────── cite ──────────────────────────────── -->
+<section id="tab-cite" class="tabpane hidden">
+  <div class="pt-10 pb-6 max-w-3xl">
+    <h2 class="text-3xl font-semibold">Cite &amp; notice</h2>
+    <p class="mt-3 leading-relaxed">If you use PVigil, PVAtlas or PVBench, please cite our paper.
+      The full reference will be added when the preprint is posted.</p>
+  </div>
+  <div class="max-w-4xl">
+    <button class="btn-secondary mb-3" id="copybib">Copy BibTeX</button>
+    <pre id="bib" class="card font-mono text-xs leading-relaxed whitespace-pre-wrap">@article{su_pvigil,
+  title   = {An AI agent for assessing case safety reports worldwide},
+  author  = {Su, Xiaorui and Dai, Michelle and Painter, Jeffery L. and Jin, Ying
+             and Powell, Gregory E. and Ramcharran, Darmendra and Kara, Vijay
+             and Bate, Andrew and Zitnik, Marinka},
+  year    = {2026},
+  note    = {Preprint. Venue and identifiers to be added on publication.}
+}</pre>
+
+    <h3 class="text-xl font-semibold mt-10 mb-3">What is published, and what is not</h3>
+    <div class="card">
+      <p class="text-sm leading-relaxed">The code of the environment is released under the MIT
+      License, Copyright &copy; 2026 Zitnik Lab, Harvard Medical School. The processed corpus is
+      not released, and neither is any part of it:</p>
+      <ul class="text-sm leading-relaxed mt-3 space-y-1.5 list-disc pl-5">
+        <li><strong>Guideline text and section outlines.</strong> A complete heading list is a
+          reconstructed table of contents of the original document. Not published, for any
+          organization.</li>
+        <li><strong>Summaries.</strong> The descriptions PVAtlas writes from a document are
+          derivative works of text that is not ours. Not published.</li>
+        <li><strong>The graph itself.</strong> Only its schema and its counts appear here.</li>
+        <li><strong>One publisher's records</strong> are withheld from the catalogue entirely,
+          by organization and by source host.</li>
+        <li><strong>Publisher logos.</strong> Several issuers reserve their marks, and a logo
+          beside a document reads as an endorsement we do not have. None are used.</li>
+        <li><strong>Case safety reports</strong> are private and held under a data use
+          agreement. <strong>MedDRA and UMLS</strong> are licensed from the MSSO and the NLM.
+          <strong>Model weights</strong> are not released.</li>
+      </ul>
+      <p class="text-sm leading-relaxed mt-3">What the catalogue lists is a citation per document —
+      title, issuing organization, region, year and a link to the publisher's own page — which is
+      how any bibliography refers to a publicly visible work. Follow the link to read the document
+      at its source, under that publisher's terms.</p>
+      <p class="text-sm leading-relaxed mt-3">This site carries no advertising and no paywall.
+      PVAtlas is research software: it is not a medical device, it has no regulatory clearance,
+      and it has not been validated for use in drug safety practice.</p>
+    </div>
+  </div>
+</section>
+
 </main>
-<footer class="pvfoot"><div class="pvfoot-in">PVAtlas is an academic research project &copy; 2026 Zitnik Lab &middot; Harvard Medical School</div></footer>
+
+<footer class="border-t border-hairline bg-white/60">
+  <div class="max-w-[1500px] mx-auto px-6 md:px-8 py-6 text-xs text-muted">
+    PVAtlas is an academic research project &copy; 2026 Zitnik Lab &middot; Harvard Medical School
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
 </body>
 </html>

@@ -163,7 +163,8 @@ src/pvatlas/
 configs/         tools.yaml, the nine query actions
 guide/           the records, the rules, and how the site is built
 docs/            the project site, served by GitHub Pages
-tools/           check_release.sh (what `make check` runs)
+tools/           check_release.sh (what `make check` runs), and
+                 build_site_data.py, which builds the site's data files
 ```
 
 ## What is not here
@@ -172,7 +173,7 @@ tools/           check_release.sh (what `make check` runs)
 
 | | |
 |---|---|
-| Processed guideline sections | Guideline text is copyrighted. The pipeline that produces the sections is published; the sections are not, and neither are the indexes built from them. |
+| Processed guideline sections | Guideline text is copyrighted. The pipeline that produces the sections is published; the sections are not, and neither are the indexes built from them, nor the section outlines, nor the summaries we write from a document. |
 | The case safety report corpus | Private, and handled under a data use agreement with the holder. |
 | MedDRA and UMLS | Licensed. Obtain them from MSSO and the NLM directly. |
 | Model weights | Not released. |
@@ -181,6 +182,14 @@ What this means in practice: you can read, modify and test the environment, and
 you can rebuild it from guidelines you are entitled to hold. You cannot
 reproduce the paper's corpus from this repository, and nothing here will hand
 you one.
+
+The [project site](https://mims-harvard.github.io/PVAtlas/) follows the same
+line. It lists a citation for each guideline in the corpus — title, issuing
+organization, region, year, and a link to the publisher's own page — and counts
+of what the corpus and the graph contain. It publishes no guideline text, no
+section outline, no summary of any document and no sample of the graph, it
+carries no publisher logos, and it has no endpoint an agent could query. The
+code that produces the corpus is public; the corpus is not.
 
 ## Citation
 

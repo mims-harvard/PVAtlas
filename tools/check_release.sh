@@ -134,5 +134,14 @@ PY
 [ $? -ne 0 ] && fail=1
 
 echo
+if [ -d docs/data ]; then
+  if python3 tests/check_site.py > /tmp/pvatlas_site_check.$$ 2>&1; then
+    say "site publishes no corpus content" "ok"
+  else
+    bad "site publishes no corpus content" "$(cat /tmp/pvatlas_site_check.$$)"
+  fi
+  rm -f /tmp/pvatlas_site_check.$$
+fi
+
 [ "$fail" -eq 0 ] && echo "release checks passed" || echo "release checks FAILED"
 exit "$fail"

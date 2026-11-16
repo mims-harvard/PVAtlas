@@ -1,47 +1,73 @@
 # The project site
 
-Five static pages in `docs/`, served by GitHub Pages: Overview, Records,
-Actions, Rules and Cite. No build step and no dependencies — open
-`docs/index.html`, or serve the folder:
+`docs/` is a static site, served by GitHub Pages: open `docs/index.html`, or
 
     python3 -m http.server -d docs 8000
 
-To publish it, set the Pages source to the `docs` folder on the default
-branch. The same convention as the [PVigil](https://github.com/mims-harvard/PVigil)
+To publish it, set the Pages source to the `docs` folder on the default branch.
+Same convention as the [PVigil](https://github.com/mims-harvard/PVigil)
 repository: `docs/` is the site, `guide/` is the markdown.
+
+## The rule the site is built around
+
+**The code that processes guidelines is published. The processed guidelines
+are not.** Everything else here follows from that one line, and it is what
+makes the site safe without a per-organization licence argument:
+
+| | |
+|---|---|
+| published | a citation per guideline — title, issuing organization, region, year, and a link to the publisher's own page — plus counts of what the corpus and the graph contain |
+| not published | section text, section outlines, our summaries, the sampled subgraph, publisher logos, and one publisher's records entirely |
+
+A complete heading list is a reconstructed table of contents of the original
+document, and that is the real exposure — not body text, of which the corpus
+files hold none. Our descriptions are derivative works of text that is not
+ours. The sampled subgraph was the easiest thing to miss: it carries guideline
+titles, our summaries and parent section titles inside its node attributes, so
+the site draws the graph's **schema** instead, from type counts alone.
+
+Counting a document is not redistributing it, so the overview reports the
+corpus as measured (4,078 guidelines, 19 organizations) while the catalogue
+lists fewer (3,984, 18). Both numbers are in `docs/data/stats.json` under
+`corpus_as_measured` and `catalog`, so a later reader cannot quietly reconcile
+one to the other.
+
+There is no tool playground and no chat on this site, and no endpoint for one
+to call. The environment's query actions run from the repository, against a
+retriever you host yourself.
+
+## Rebuilding the data
+
+```bash
+python3 tools/build_site_data.py \
+    --records      /path/to/guideline_full.json \
+    --graph_counts /path/to/kg_relation_counts.json \
+    --graph_sample /path/to/kg_sampled.json \
+    --out          docs/data
+```
+
+The inputs are private and stay private; only `catalog.json` and `stats.json`
+are written. The script is a filter with assertions, not a copier: it checks
+the rows it is about to write for a field outside its whitelist, for any trace
+of the withheld publisher by label **or by source host**, for UMLS CUIs, for
+MedDRA identifiers and for titles long enough to be prose, and it writes
+nothing at all if any check fails.
 
 ## What it is made of
 
 | | |
 |---|---|
-| `docs/*.html` | one file per page, plain HTML |
-| `docs/assets/site.css` | the only stylesheet; every page loads it |
+| `docs/index.html` | all five tabs |
+| `docs/assets/app.js` | tab routing, charts, the schema graph, the catalogue |
+| `docs/assets/style.css` | the design system: white, crisp type, coloured accents |
+| `docs/data/*.json` | built by `tools/build_site_data.py` |
 
-The type, palette and furniture are the PVigil site's, so the two read as one
-project: Arial, `#F6F8FA` behind the page, `#1F4E6E` for the project blue,
-`#C2607E` for anything that marks a rule, and a 1200px column with a 32px
-gutter that becomes 18px on a phone.
+ECharts, Cytoscape with cola, and Fuse.js load from a CDN. Two things are worth
+knowing before editing:
 
-Two things are worth knowing before editing:
+**Give the node types a palette by index, not by hashing their names.** Ten
+types hashed into twelve colours put three of them on the same blue.
 
-**A grid track minimum must be `min(Xpx, 100%)`.** A bare `minmax(320px, 1fr)`
-cannot shrink below 320px, so on a 320px phone the column was wider than the
-page and every card pushed the whole document sideways.
-
-**A wide drawing is drawn twice.** The date timeline on the Rules page has a
-version along the page and a version down it, `.wide-only` and `.narrow-only`,
-because scaling the wide one to a phone makes its labels unreadable.
-
-## The numbers on the page
-
-Every count comes from the paper's description of the environment. Nothing is
-recomputed from an index, so if a count changes, change it here and nowhere
-else.
-
-## The one thing the site must keep saying
-
-Every action is bound by the date of the case, and each one says which date of
-its own source the bound was applied to — including the two that have no
-per-record date at all and can only report that the cutoff filtered nothing.
-That claim appears on all four content pages because it is the rule the
-environment is built around; if the code changes, the pages change with it.
+**Keep the site free of advertising and paywalls.** Several of the sources the
+corpus is built from carry non-commercial terms, and that condition binds the
+site as a whole rather than any one record.
