@@ -1,0 +1,47 @@
+cff-version: 1.2.0
+message: "If you use PVigil, PVAtlas or PVBench, please cite our paper."
+title: "PVAtlas: a global pharmacovigilance environment an agent can act in"
+abstract: >-
+  PVAtlas brings the records a drug safety reviewer consults into one
+  environment an agent can act in: guidelines, drug labels, case safety
+  reports, MedDRA and a curated drug safety graph, reachable through nine
+  query actions, every one of them bound by the date and the region of the
+  case.
+type: software
+license: MIT
+repository-code: "https://github.com/mims-harvard/PVAtlas"
+url: "https://mims-harvard.github.io/PVAtlas/"
+authors:
+  - family-names: Su
+    given-names: Xiaorui
+  - family-names: Zitnik
+    given-names: Marinka
+keywords:
+  - pharmacovigilance
+  - drug safety
+  - agent environment
+  - evidence grounding
+preferred-citation:
+  type: article
+  title: "An AI agent for assessing case safety reports worldwide"
+  year: 2026
+  notes: "Preprint. Venue and identifiers to be added on publication."
+  authors:
+    - family-names: Su
+      given-names: Xiaorui
+    - family-names: Dai
+      given-names: Michelle
+    - family-names: Painter
+      given-names: Jeffery L.
+    - family-names: Jin
+      given-names: Ying
+    - family-names: Powell
+      given-names: Gregory E.
+    - family-names: Ramcharran
+      given-names: Darmendra
+    - family-names: Kara
+      given-names: Vijay
+    - family-names: Bate
+      given-names: Andrew
+    - family-names: Zitnik
+      given-names: Marinka
