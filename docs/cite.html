@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cite PVAtlas</title>
+<meta name="description" content="PVAtlas is a global pharmacovigilance environment an agent can act in: guidelines, drug labels, case safety reports, MedDRA and a drug safety graph, reachable through nine query actions, every one of them bound by the date and the region of the case.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-13 -15 30 32'%3E%3Ccircle cx='0' cy='-0.5' r='12' fill='%23FFFFFF' stroke='%232E5E7E' stroke-width='1.2'/%3E%3Cellipse cx='0' cy='-0.5' rx='5' ry='12' fill='none' stroke='%232E5E7E' stroke-width='0.9'/%3E%3Cpath d='M-12 -0.5 H12 M-10.2 -6.8 H10.2 M-10.2 5.8 H10.2' fill='none' stroke='%232E5E7E' stroke-width='0.9'/%3E%3Ccircle cx='10.5' cy='10.5' r='5.2' fill='%23FFFFFF' stroke='%232E5E7E' stroke-width='0.85'/%3E%3Cpath d='M8.2 8.7 H12.8 M8.2 10.6 H12.8 M8.2 12.5 H11' fill='none' stroke='%23C2607E' stroke-width='1.05' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<nav class="pvnav" aria-label="Site"><div class="pvnav-in"><a class="pvnav-brand" href="index.html"><svg width="26" height="28" viewBox="-13 -15 30 32" aria-hidden="true"><circle cx="0" cy="-0.5" r="12" fill="#FFFFFF" stroke="#2E5E7E" stroke-width="1.2"></circle><ellipse cx="0" cy="-0.5" rx="5" ry="12" fill="none" stroke="#2E5E7E" stroke-width="0.9"></ellipse><path d="M-12 -0.5 H12 M-10.2 -6.8 H10.2 M-10.2 5.8 H10.2" fill="none" stroke="#2E5E7E" stroke-width="0.9"></path><circle cx="10.5" cy="10.5" r="5.2" fill="#FFFFFF" stroke="#2E5E7E" stroke-width="0.85"></circle><path d="M8.2 8.7 H12.8 M8.2 10.6 H12.8 M8.2 12.5 H11" fill="none" stroke="#C2607E" stroke-width="1.05" stroke-linecap="round"></path></svg>PVAtlas</a><div class="pvnav-links"><a href="index.html">Overview</a><a href="records.html">Records</a><a href="actions.html">Actions</a><a href="rules.html">Rules</a><a href="cite.html" aria-current="page">Cite</a></div></div></nav>
+<main>
+<section class="stack narrow">
+  <span class="eyebrow">Cite</span>
+  <h1>Citing PVAtlas</h1>
+  <p>If you use PVigil, PVAtlas or PVBench, please cite our paper. The full reference will
+  be added when the preprint is posted.</p>
+  <div class="cta"><button class="btn" type="button" id="copy">Copy BibTeX</button></div>
+  <pre id="bib">@article{su_pvigil,
+  title   = {An AI agent for assessing case safety reports worldwide},
+  author  = {Su, Xiaorui and Dai, Michelle and Painter, Jeffery L. and Jin, Ying
+             and Powell, Gregory E. and Ramcharran, Darmendra and Kara, Vijay
+             and Bate, Andrew and Zitnik, Marinka},
+  year    = {2026},
+  note    = {Preprint. Venue and identifiers to be added on publication.}
+}</pre>
+</section>
+
+<section class="narrow">
+  <h2>License</h2>
+  <p>The code is released under the MIT License, Copyright &copy; 2026 Zitnik Lab, Harvard
+  Medical School. It covers the source code and nothing else: guideline text belongs to
+  the body that issued it, the case report corpus is private and held under a data use
+  agreement, MedDRA and UMLS are licensed from the MSSO and the NLM, and the model weights
+  are not released.</p>
+  <p class="small">PVAtlas is research software. It is not a medical device, it has no
+  regulatory clearance, and it has not been validated for use in drug safety practice.</p>
+</section>
+<script>
+document.getElementById('copy').addEventListener('click', function () {
+  var b = this;
+  try { navigator.clipboard.writeText(document.getElementById('bib').textContent); } catch (e) {}
+  b.textContent = 'Copied';
+  setTimeout(function () { b.textContent = 'Copy BibTeX'; }, 1600);
+});
+</script>
+</main>
+<footer class="pvfoot"><div class="pvfoot-in">PVAtlas is an academic research project &copy; 2026 Zitnik Lab &middot; Harvard Medical School</div></footer>
+</body>
+</html>
