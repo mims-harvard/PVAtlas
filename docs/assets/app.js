@@ -110,33 +110,6 @@
   }
 
   /* ── overview ───────────────────────────────────────────────────────── */
-  /* The six numbers at the top are the first thing a reader looks at, so each
-     counts up once, when it first comes into view. A value that is not a plain
-     number, such as 1.1M+, is left as it is. */
-  function runCount(el) {
-    var want = el.dataset.v, n = Number(want.replace(/,/g, ''));
-    if (!isFinite(n) || n <= 0) return;
-    var dur = 900 + Math.min(600, Math.log(n) / Math.LN10 * 180), t0 = null;
-    function step(t) {
-      if (t0 === null) t0 = t;
-      var k = Math.min(1, (t - t0) / dur);
-      el.textContent = k < 1 ? fmt(Math.round(n * (1 - Math.pow(1 - k, 3)))) : want;
-      if (k < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  }
-  function countUp() {
-    if (REDUCE || !window.IntersectionObserver) return;
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        io.unobserve(e.target);
-        runCount(e.target);
-      });
-    }, { rootMargin: '0px 0px -8% 0px' });
-    $$('#statrow .stat-n').forEach(function (c) { io.observe(c); });
-  }
-
   function overview(S) {
     var cells = [
       ['Guidelines', fmt(S.corpus_as_measured.guidelines),
@@ -153,7 +126,6 @@
              PAL[i % PAL.length] + '" data-v="' + esc(c[1]) + '">' + esc(c[1]) + '</div>' +
              '<div class="text-xs text-muted mt-1 leading-snug">' + esc(c[2]) + '</div></div>';
     }).join('');
-    countUp();
 
     /* One stacked bar instead of a bar and a donut: the same two numbers, in
        the place where they say something -- which organizations write

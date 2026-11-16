@@ -116,14 +116,14 @@
 
   <!-- One episode, drawn. The paragraph above says it; this shows it. -->
   <div class="hero-wrap card !p-3 md:!p-5 mb-3">
-    <button id="hero-play" class="hero-ctl" aria-pressed="false">Play</button>
     <svg id="hero-svg" viewBox="0 0 1000 258" role="img"
          aria-label="One episode in PVAtlas: a case safety report from the United States dated 4 March 2021 fixes a date cutoff and a region; the agent takes one of nine query actions; records come back carrying a reference identifier, and a record dated after the case is dropped."></svg>
   </div>
   <p class="text-xs md:text-sm text-muted mb-10 max-w-4xl leading-relaxed">
     <strong class="text-ink-soft font-semibold">One episode.</strong> The case fixes the cutoff
-    and the region. The agent takes one of nine actions. Every record carries the identifier its
-    citation is checked against, and records dated after the case never arrive.
+    and the region. The agent takes one of nine actions &mdash; pick one above to see what it
+    returns. Every record carries the identifier its citation is checked against, and records
+    dated after the case never arrive.
   </p>
 
   <div id="statrow" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-10"></div>
@@ -186,6 +186,21 @@
     <p class="mt-3 leading-relaxed">Six kinds of source. Three are queried live during an episode, three are a fixed snapshot.
       Each card says what the date rule lands on.</p>
   </div>
+  <div class="card !p-3 md:!p-5 mb-6">
+    <div class="schema-wrap">
+      <svg id="schema-svg" viewBox="0 0 1034 480" role="img"
+           aria-label="The PVAtlas schema. Documents, drawn as pages: guideline, guideline section, drug label version, label section and case safety report. Entities, drawn as circles: organization, region, drug, adverse event, disease, phenotype, target and pathway, with the MedDRA chain from preferred term to system organ class. The drug is where the documents and the graph meet."></svg>
+    </div>
+  </div>
+  <p class="text-xs md:text-sm text-muted mb-10 max-w-4xl leading-relaxed">
+    <strong class="text-ink-soft font-semibold">PVAtlas is not only a graph.</strong> Most of it is
+    documents &mdash; guidelines, drug labels and case reports &mdash; retrieved as passages and cited
+    by section. The drug safety graph and MedDRA are the parts that really are a graph, and the
+    drug is where the two meet. The nine actions reach all of it through one interface. Node and
+    relation counts are in the cards below; the graph holds <strong>102,696</strong> nodes and
+    <strong>15.4M</strong> relations.
+  </p>
+
   <div id="record-cards" class="grid md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
 
   <div class="card mt-6">
@@ -394,5 +409,6 @@
 
 <script src="assets/app.js"></script>
 <script src="assets/hero.js"></script>
+<script src="assets/schema.js"></script>
 </body>
 </html>
