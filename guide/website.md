@@ -32,14 +32,14 @@ lists fewer (3,984, 18). Both numbers are in `docs/data/stats.json` under
 `corpus_as_measured` and `catalog`, so a later reader cannot quietly reconcile
 one to the other.
 
-There is no tool playground and no chat on this site, and no endpoint for one
+There is no action console and no chat on this site, and no endpoint for one
 to call. The environment's query actions run from the repository, against a
 retriever you host yourself.
 
 ## Rebuilding the data
 
 ```bash
-python3 tools/build_site_data.py \
+python3 scripts/build_site_data.py \
     --records      /path/to/guideline_full.json \
     --graph_counts /path/to/kg_relation_counts.json \
     --graph_sample /path/to/kg_sampled.json \
@@ -60,7 +60,7 @@ nothing at all if any check fails.
 | `docs/index.html` | all six tabs |
 | `docs/assets/app.js` | tab routing, charts, the schema graph, the catalogue |
 | `docs/assets/style.css` | the design system: white, crisp type, coloured accents |
-| `docs/data/*.json` | built by `tools/build_site_data.py` |
+| `docs/data/*.json` | built by `scripts/build_site_data.py` |
 
 ECharts and Fuse.js load from a CDN; nothing else does.
 

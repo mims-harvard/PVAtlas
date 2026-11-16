@@ -1,4 +1,9 @@
-# The nine query actions of PVigil, as verl tools.
+# The nine query actions of PVigil.
+#
+# The `tools:` and `tool_schema:` keys below are verl's config schema and the
+# OpenAI function-calling wrapper, and the model receives the actions through
+# the chat template's <tool_call> markup. Those names are fixed by the
+# frameworks, not by us; everywhere we write for a reader, these are actions.
 #
 # Record identifiers are stable and derived from the source, not per-call
 # counters. This matters for the reward: the validity check asks whether an
@@ -6,7 +11,7 @@
 # counters collide across turns, so a step could appear to cite a record that a
 # later query happened to label with the same number. Each result also carries
 # structured_evidence JSON for the reward and the evaluation.
-# Each tool queries ONE focused evidence source.
+# Each action queries ONE focused evidence source.
 # search_* = retrieval (semantic search, multiple results)
 # lookup_* = exact query (dictionary lookup, single result)
 

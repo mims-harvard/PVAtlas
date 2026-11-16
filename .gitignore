@@ -108,8 +108,8 @@ __pycache__/
 .venv/
 venv/
 
-# local-only denylist for tools/check_release.sh
-tools/legacy_names.txt
+# local-only denylist for scripts/check_release.sh
+scripts/legacy_names.txt
 
 # The blanket *.json rule above is what has kept data out of this repository,
 # so the two files the site is served from are named here as the one

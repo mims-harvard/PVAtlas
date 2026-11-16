@@ -67,7 +67,7 @@ and the answer reports how many such records it contains.
 
 **The cache is part of the rule.** A cache keyed without the cutoff will serve
 an earlier episode a result retrieved for a later one, and the gate is undone
-with no error anywhere. Both caches in the agent's tool layer key on it. This
+with no error anywhere. Both caches in the agent's action layer key on it. This
 is not hypothetical: a result cache that ignored a rendering change once fed
 2.54 million stale entries to both training and evaluation.
 

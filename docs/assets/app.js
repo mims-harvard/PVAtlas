@@ -255,7 +255,7 @@
       return '<div class="card rec">' +
         '<div class="flex items-start justify-between gap-3">' +
           '<h3 class="text-lg font-semibold" style="color:' + r.color + '">' + esc(r.name) + '</h3>' +
-          '<span class="tool-badge">' + esc(r.live) + '</span></div>' +
+          '<span class="act-badge">' + esc(r.live) + '</span></div>' +
         '<div><div class="rec-n" style="color:' + r.color + '">' + esc(r.n) + '</div>' +
         '<div class="rec-sub">' + esc(r.unit) + '</div></div>' +
         '<dl>' + r.rows.map(function (x) {
@@ -318,7 +318,7 @@
           '<div class="small-caps" style="color:' + a[1] + '">' + esc(a[0]) + '</div>' +
           '<div class="flex items-baseline gap-2 flex-wrap">' +
           '<code class="font-mono text-sm font-semibold" style="color:var(--ink)">' + esc(a[2]) +
-          '</code><span class="tool-badge">' + esc(a[3]) + '</span></div>' +
+          '</code><span class="act-badge">' + esc(a[3]) + '</span></div>' +
           '<p class="text-sm leading-relaxed">' + esc(a[4]) + '</p>' +
           '<div class="when ' + (a[6] ? 'dated' : 'undated') + '">' + CAL + '<span>Bounded by ' +
           (a[6] ? 'the ' : '') + esc(a[5]) + '</span></div></div>';
@@ -416,7 +416,7 @@
         : esc(r.title);
       return '<div class="cat-row"><span class="flex items-start gap-3">' + badge +
         '<span class="leading-snug">' + title +
-        (r.pv ? ' <span class="tool-badge" style="margin-left:.3rem">PV</span>' : '') +
+        (r.pv ? ' <span class="act-badge" style="margin-left:.3rem">PV</span>' : '') +
         '</span></span><span>' + esc(r.organization) + '</span><span>' +
         esc(r.region || '—') + '</span><span>' + esc(r.year || '—') + '</span></div>';
     }).join(''));

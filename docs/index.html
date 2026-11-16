@@ -39,7 +39,7 @@
   /* The badge beside a record's name is a phrase, not a word: let it wrap, or
      at 320px it is the one element that widens the page. */
   .rec > div:first-child{flex-wrap:wrap}
-  .rec .tool-badge{white-space:normal;overflow-wrap:anywhere;max-width:100%;text-align:right}
+  .rec .act-badge{white-space:normal;overflow-wrap:anywhere;max-width:100%;text-align:right}
   .rec-n{font-size:1.9rem;font-weight:650;line-height:1.05;letter-spacing:-.02em}
   .rec-sub{font-size:.76rem;color:var(--subtle);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
   /* minmax(0,auto), not auto: a long label must be allowed to shrink and wrap
@@ -215,7 +215,7 @@
   <div class="pt-10 pb-6 max-w-3xl">
     <h2 class="text-3xl font-semibold">Nine actions, every one of them dated</h2>
     <p class="mt-3 leading-relaxed">Each action queries one source and answers with records, never free text.
-      <code class="font-mono text-sm">configs/tools.yaml</code> holds their schemas, and the agent
+      <code class="font-mono text-sm">configs/actions.yaml</code> holds their schemas, and the agent
       is given that same file.</p>
   </div>
 
@@ -281,7 +281,7 @@
       label in force on the date of the case comes back rather than today’s.</p></div>
     <div class="card"><div class="card-title">The cache is part of the rule</div>
       <p class="text-sm mt-2 leading-relaxed">A cache keyed without the cutoff undoes the gate with
-      no error anywhere. Both caches in the tool layer key on it.</p></div>
+      no error anywhere. Both caches in the action layer key on it.</p></div>
     <div class="card"><div class="card-title">A record that did not exist yet is worse than none</div>
       <p class="text-sm mt-2 leading-relaxed">An assessment justified by a label revision published
       after the case reads as well-grounded. That is the way of being wrong that is hardest to

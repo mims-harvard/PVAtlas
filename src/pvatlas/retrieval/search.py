@@ -439,7 +439,7 @@ class PVAtlasRetriever:
     # Two-stage funnel's stage-1 is a guideline_description FAISS top-N
     # over a relatively small KB (~6.2k guidelines). Across an eval / RL
     # epoch the *same* (query, region, type, org) tuple recurs many times
-    # (the model retries the same tool with the same args several times
+    # (the model retries the same action with the same args several times
     # while reasoning). This cache turns recurrent stage-1 calls into a
     # dict lookup — typical 50-150 ms saved per repeat.
     def _stage1_cache_key(
@@ -1568,8 +1568,8 @@ class PVAtlasRetriever:
     # ----------------------------------------------------------------- #
     # by_organization weighted scoring             #
     # ----------------------------------------------------------------- #
-    # For guideline-style tools we boost authoritative issuers in the
-    # final fusion. Per-tool rubric:
+    # For guideline-style actions we boost authoritative issuers in the
+    # final fusion. Per-action rubric:
     #
     #   "clinical": NICE / USPSTF / AHA-tier > random PDFs
     #   "pv":       WHO / ICH / CIOMS > FDA/EMA > random
@@ -1582,8 +1582,8 @@ class PVAtlasRetriever:
     #   NICE(2219), WHO(1162), ICH(124), ESMO(100), NCCN(91), CIOMS(63), EMA(62),
     #   USPSTF(47), NIH(37), JCQHC(34), FDA(28), AAFP(25), TGA(21), KDIGO(16),
     #   MHRA(16), APA(11), NMPA(11), PPB_KE(8), PMDA(3)
-    # Boosts split by tool kind: clinical-guideline tools prefer professional
-    # societies, PV tools prefer regulators + global PV standards.
+    # Boosts split by action kind: clinical-guideline actions prefer professional
+    # societies, PV actions prefer regulators + global PV standards.
     _ORG_BOOST_CLINICAL = {
         # Tier S — flagship clinical guideline societies (US/UK/EU)
         "nice": 0.10, "uspstf": 0.10, "nccn": 0.10, "esmo": 0.10,
@@ -1710,7 +1710,7 @@ class PVAtlasRetriever:
         return list(top_sections) + added
 
     def _org_boost(self, guideline_id: str, kind: Optional[str]) -> float:
-        """Return additive score boost for `guideline_id` under tool `kind`
+        """Return additive score boost for `guideline_id` under action `kind`
         ("clinical" | "pv" | None). Returns 0.0 if no boost applies.
         """
         if not kind or not guideline_id:
@@ -2424,7 +2424,7 @@ class PVAtlasRetriever:
         over_fetch_k = max(top_k * 3, top_k + 10)
         # org-boost is on when the caller filters to a
         # specific guideline kind (PV or clinical). For an untyped search
-        # we leave it off so non-guideline tools aren't affected.
+        # we leave it off so non-guideline actions aren't affected.
         org_boost_kind = guideline_type if guideline_type in ("pv", "clinical") else None
         if self.use_hybrid_section:
             out = self._search_sections_hybrid(

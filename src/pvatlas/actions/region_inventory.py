@@ -11,7 +11,7 @@ country in question.
 
 So the values come from the index itself, and the canonicalization is the same
 classmethod the retriever filters with -- imported, not copied -- so the enum a
-tool exposes and the filter the server applies cannot drift apart.
+action exposes and the filter the server applies cannot drift apart.
 
 Writes a JSON inventory: counts per region token, per organization and per
 scope, the tokens the canonicalizer knows that have no document behind them,
@@ -90,7 +90,7 @@ def main() -> None:
         "n_diseases": len(meta["by_disease"]),
         "years": {k: len(v) for k, v in sorted(meta["by_year"].items())},
         # Tokens the canonicalizer accepts that no document carries. On the
-        # record here, and kept OUT of any tool enum.
+        # record here, and kept OUT of any action enum.
         "zero_doc_tokens": [t for t in all_canon if t not in tokens],
         "all_canon_tokens": all_canon,
         "unmapped_region_keys": unmapped,

@@ -13,7 +13,7 @@ bad() { fail=1; say "$1" "FAIL"; shift; printf '    %s\n' "$@"; }
 # what to scan is the repository itself.
 # This file is the one exception: it contains the patterns it searches for,
 # so scanning it would report itself. Nothing else is exempt.
-mapfile -t TRACKED < <(git ls-files 2>/dev/null | grep -v '^tools/check_release.sh$')
+mapfile -t TRACKED < <(git ls-files 2>/dev/null | grep -v '^scripts/check_release.sh$')
 if [ "${#TRACKED[@]}" -eq 0 ]; then
   echo "no tracked files -- run this inside the git work tree"; exit 1
 fi
@@ -73,11 +73,11 @@ OPTIONAL = {'toolrag', 'drug_name_resolver', 'task_detect'}
 # Module names from a private working tree that must not come back as imports.
 # The list is deliberately not in this file: naming those modules here would
 # publish exactly the names the check exists to keep out. Keep one line per
-# name in tools/legacy_names.txt (gitignored); with no such file this check
+# name in scripts/legacy_names.txt (gitignored); with no such file this check
 # still catches dangling and wrongly-absolute imports.
 LEGACY = set()
-if os.path.isfile('tools/legacy_names.txt'):
-    LEGACY = {l.strip() for l in open('tools/legacy_names.txt', encoding='utf-8')
+if os.path.isfile('scripts/legacy_names.txt'):
+    LEGACY = {l.strip() for l in open('scripts/legacy_names.txt', encoding='utf-8')
               if l.strip() and not l.startswith('#')}
 pkg_modules = {f[:-3] for _d, _s, _f in os.walk('src/pvatlas') for f in _f
                if f.endswith('.py') and f != '__init__.py'}
@@ -117,13 +117,13 @@ PY
 python3 - <<'PY'
 import sys, yaml, os, re
 fail = False
-for p in ('configs/tools.yaml',):
+for p in ('configs/actions.yaml',):
     try:
         txt = open(p, encoding='utf-8').read()
         yaml.safe_load(re.sub(r'\$\{[^}]*\}', 'PLACEHOLDER', txt))
     except Exception as e:
         print(f"    {p}: {e}"); fail = True
-for p in ('configs/tools.yaml',):
+for p in ('configs/actions.yaml',):
     for ref in re.findall(r'(?:_target_|class_name):\s*"?([\w.]+)"?', open(p, encoding='utf-8').read()):
         mod = ref.rsplit('.', 1)[0]
         if mod.startswith('pvatlas') and not os.path.isfile(os.path.join('src', *mod.split('.')) + '.py'):

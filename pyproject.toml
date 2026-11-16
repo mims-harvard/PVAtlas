@@ -18,7 +18,7 @@ keywords = [
     "pharmacovigilance", "drug safety", "adverse drug reaction", "ICSR",
     "signal detection", "causality assessment", "MedDRA", "FAERS",
     "drug label", "clinical guidelines", "knowledge graph",
-    "retrieval", "agent environment", "tool use", "evidence grounding",
+    "retrieval", "agent environment", "agent actions", "evidence grounding",
     "large language models",
 ]
 classifiers = [

@@ -211,7 +211,7 @@ class SectionResponseItem(BaseModel):
     key_sentences: List[str] = Field(default_factory=list)
     # tag sections that came from sibling-guideline
     # expansion (top-1 from another guideline tagged with the same
-    # disease/topic). Used by downstream tool formatter to render as
+    # disease/topic). Used by the downstream action formatter to render as
     # `[Gi] (guideline, sibling) ...`.
     is_sibling: bool = False
     sibling_parent_guideline_id: str = ""
@@ -655,7 +655,7 @@ async def status():
     try:
         r = get_retriever()
         st = r.status()
-        # Expose Neo4j capability clearly for clients/tools (alias of neo4j_subgraph)
+        # Expose Neo4j capability clearly for clients (alias of neo4j_subgraph)
         st["neo4j_configured"] = st.get("neo4j_subgraph", False)
         return {"status": "running", **st}
     except Exception as e:
@@ -1122,7 +1122,7 @@ async def retrieve_path_between(req: dict):
 
     Body: {"terms_a": [...], "terms_b": [...], "max_hops": 4, "k": 3}
     Returns {"found": bool, "paths": [{"names": [...], "rels": [...]}], ...}.
-    Used as the DDI-tool fallback when no DIRECT interaction edge exists: a path
+    Used as the DDI action's fallback when no DIRECT interaction edge exists: a path
     constrained to mechanistic relations (enzyme/target/transporter/…) surfaces
     WHY two drugs may interact instead of returning nothing.
     """
@@ -1621,7 +1621,7 @@ async def retrieve_two_stage(req: TwoStageRetrieveRequest):
             # route as well.
             #
             # They used to hang off the single-stage route only, which is the
-            # fallback; the route the tools actually use is this one. Measured
+            # fallback; the route the actions actually use is this one. Measured
             # over 6,837 tasks in the 13 activities that have a mapping, a
             # predefined rule section appeared in only 1,028 traces, 15.0%.
             # Causality reached 83.4%, most likely because those sections rank

@@ -82,11 +82,11 @@ check("pvatlas.graph.region_scope", lambda: importlib.import_module("pvatlas.gra
 
 def _nine_actions():
     import yaml
-    cfg = yaml.safe_load((ROOT / "configs" / "tools.yaml").read_text())
+    cfg = yaml.safe_load((ROOT / "configs" / "actions.yaml").read_text())
     names = [t["tool_schema"]["function"]["name"] for t in cfg["tools"]]
     assert len(names) == 9, f"{len(names)} actions, expected nine: {names}"
     assert len(set(names)) == 9, f"duplicate action names: {names}"
-check("configs/tools.yaml declares exactly nine query actions", _nine_actions)
+check("configs/actions.yaml declares exactly nine query actions", _nine_actions)
 
 
 def _activity_detection():

@@ -1,7 +1,7 @@
 .PHONY: check smoke serve
 
 check:
-	bash tools/check_release.sh
+	bash scripts/check_release.sh
 
 smoke:
 	python3 tests/smoke_imports.py

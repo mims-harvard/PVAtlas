@@ -37,7 +37,7 @@ in, and start it:
 cp .env.template .env
 python -m pvatlas.server --host 0.0.0.0 --port 8010
 # health:  curl localhost:8010/health
-# actions: curl localhost:8010/tools
+# actions: configs/actions.yaml
 ```
 
 ### One episode
@@ -104,7 +104,7 @@ async with PVAtlasClientAsync("http://localhost:8010", as_of_date="2021-03-04") 
 
 ## The nine actions
 
-`configs/tools.yaml` holds their schemas, and it is the same file the agent is given, so what an
+`configs/actions.yaml` holds their schemas, and it is the same file the agent is given, so what an
 action advertises and what the server serves cannot drift apart.
 
 | action | returns | the cutoff is applied to |
@@ -160,8 +160,8 @@ some of the oldest and most cited standards.
 | `src/pvatlas/guidelines/` | PDF → Markdown → section tree, and the usefulness pass |
 | `src/pvatlas/retrieval/` | BM25, the MedCPT encoder, the FAISS index, the two-stage search |
 | `src/pvatlas/graph/` | the drug safety graph loader |
-| `configs/tools.yaml` | the action schemas the agent is given |
-| `tools/` | the index builders and the release checks |
+| `configs/actions.yaml` | the action schemas the agent is given |
+| `scripts/` | the index builders and the release checks |
 | `guide/` | the written guide to the rules and the site |
 | `docs/` | the project website |
 
@@ -180,7 +180,7 @@ and the records of one publisher that reserves them. Case safety reports are hel
 use agreement. MedDRA and UMLS are licensed from the MSSO and the NLM. Model weights are not
 released.
 
-Build your own index from your own copies of the sources with `tools/`.
+Build your own index from your own copies of the sources with `scripts/`.
 
 ## Citation
 
