@@ -113,7 +113,7 @@
   function overview(S) {
     var cells = [
       ['Guidelines', fmt(S.corpus_as_measured.guidelines),
-       'from ' + S.corpus_as_measured.organizations + ' organizations, in 12 regions'],
+       'from ' + S.corpus_as_measured.organizations + ' organizations, in 14 regions'],
       ['Sections', '299,850', '146,956 marked useful for pharmacovigilance'],
       ['Case reports', '1.1M+', 'from over 200 countries and territories'],
       ['Query actions', '9', 'every one bound by the date of the case'],
@@ -185,6 +185,12 @@
         areaStyle: { color: 'rgba(139,92,246,0.14)' },
         data: yrs.map(function (y) { return S.by_year[y]; }) }]
     });
+    /* The two graph totals in the prose above the schema. They are read
+       from stats.json so the page cannot drift from the counted graph. */
+    var kn = $('#kg-n'), ke = $('#kg-e');
+    if (kn) kn.textContent = fmt(S.graph.nodes);
+    if (ke) ke.textContent = (S.graph.edges / 1e6).toFixed(1) + 'M';
+
     var nt = S.graph.node_types || {};
     bar('#ch-kg', Object.keys(nt).map(function (k) {
       return [k.replace(/_/g, ' '), nt[k]]; }), true, '#14B8A6');
@@ -196,7 +202,7 @@
       n: '4,078', unit: 'guidelines from 19 organizations',
       rows: [['Parsed sections', '299,850'], ['Marked useful', '146,956'],
              ['Recovered in a second pass', '2,323'], ['Tables kept', '25,665'],
-             ['Regions', '12'], ['Regulators with their own', '7']],
+             ['Regions', '14'], ['Regulators with their own', '7']],
       body: 'Each guideline is tagged with the region where it applies. ICH, CIOMS and WHO are ' +
             'tagged global and kept for every case.',
       when: 'publication year of the guideline', dated: true,

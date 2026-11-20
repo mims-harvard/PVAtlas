@@ -22,7 +22,8 @@ makes the site safe without a per-organization licence argument:
 A complete heading list is a reconstructed table of contents of the original
 document, and that is the real exposure — not body text, of which the corpus
 files hold none. Our descriptions are derivative works of text that is not
-ours. The sampled subgraph was the easiest thing to miss: it carries guideline
+ours. The site no longer reads a sampled subgraph at all; the graph block is
+counted off the graph itself. The sample used to be the easiest thing to miss: it carries guideline
 titles, our summaries and parent section titles inside its node attributes, so
 the site draws the graph's **schema** instead, from type counts alone.
 
@@ -41,8 +42,7 @@ retriever you host yourself.
 ```bash
 python3 scripts/build_site_data.py \
     --records      /path/to/guideline_full.json \
-    --graph_counts /path/to/kg_relation_counts.json \
-    --graph_sample /path/to/kg_sampled.json \
+    --graph_counts /path/to/graph_counts.json \
     --out          docs/data
 ```
 

@@ -103,35 +103,12 @@ def main() -> int:
                     help="the private guideline record file")
     ap.add_argument("--graph_counts", required=True, type=pathlib.Path,
                     help="node- and relation-type counts of the graph")
-    ap.add_argument("--graph_sample", type=pathlib.Path,
-                    help="a sampled subgraph, read only to count how its node "
-                         "TYPES connect. No node of it is ever written out.")
     ap.add_argument("--out", required=True, type=pathlib.Path,
                     help="directory to write (docs/data of the site)")
     a = ap.parse_args()
 
     src = load(a.records)
     counts = load(a.graph_counts)
-
-    # The schema of the atlas graph: which kind of node links to which kind,
-    # through which relation, and how often. Read off a sampled subgraph and
-    # reduced to types before anything is written, so that the names, titles
-    # and summaries the sample carries stay where they are.
-    schema = []
-    if a.graph_sample:
-        g = load(a.graph_sample)
-        ty = {n["id"]: n.get("type", "?") for n in g.get("nodes", [])}
-        pair = collections.Counter()
-        for e in g.get("edges", []):
-            s, t_, rel = ty.get(e.get("source")), ty.get(e.get("target")), e.get("type", "?")
-            if s and t_:
-                pair[(s, rel, t_)] += 1
-        schema = [{"from": s, "rel": r, "to": t_, "n": n}
-                  for (s, r, t_), n in pair.most_common()]
-        node_n = collections.Counter(ty.values())
-        schema_nodes = [{"type": k, "n": v} for k, v in node_n.most_common()]
-    else:
-        schema_nodes = []
 
     measured = {
         "guidelines": len(src),
@@ -182,18 +159,12 @@ def main() -> int:
             for o, _ in by("organization").most_common()},
         "by_region": dict(by("region").most_common()),
         "by_year": dict(sorted(by("year").items())),
-        "atlas_schema": {
-            "nodes": schema_nodes,
-            "edges": schema,
-            "note": "Node and relation TYPES of the atlas graph, counted on a "
-                    "sample. No guideline, section, drug or organization of "
-                    "that sample is published.",
-        },
         "graph": {
             "nodes": counts.get("kg_nodes"),
             "edges": counts.get("kg_edges"),
             "node_types": counts.get("node_types", {}),
             "relation_types": counts.get("relation_types", {}),
+            "note": counts.get("note", ""),
         },
     }
 

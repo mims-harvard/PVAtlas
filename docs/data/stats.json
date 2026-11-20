@@ -211,212 +211,23 @@
   "2025": 155,
   "2026": 6
  },
- "atlas_schema": {
-  "nodes": [
-   {
-    "type": "guideline_clinical",
-    "n": 133
-   },
-   {
-    "type": "gene",
-    "n": 127
-   },
-   {
-    "type": "disease",
-    "n": 92
-   },
-   {
-    "type": "section",
-    "n": 90
-   },
-   {
-    "type": "guideline_pv",
-    "n": 67
-   },
-   {
-    "type": "drug",
-    "n": 25
-   },
-   {
-    "type": "pv_keyword",
-    "n": 21
-   },
-   {
-    "type": "organization",
-    "n": 12
-   },
-   {
-    "type": "guideline",
-    "n": 8
-   },
-   {
-    "type": "phenotype",
-    "n": 5
-   }
-  ],
-  "edges": [
-   {
-    "from": "organization",
-    "rel": "published_by",
-    "to": "guideline_clinical",
-    "n": 133
-   },
-   {
-    "from": "gene",
-    "rel": "associated with",
-    "to": "disease",
-    "n": 104
-   },
-   {
-    "from": "drug",
-    "rel": "mentioned_in",
-    "to": "guideline_clinical",
-    "n": 92
-   },
-   {
-    "from": "drug",
-    "rel": "indication",
-    "to": "disease",
-    "n": 73
-   },
-   {
-    "from": "organization",
-    "rel": "published_by",
-    "to": "guideline_pv",
-    "n": 67
-   },
-   {
-    "from": "pv_keyword",
-    "rel": "relevant_to",
-    "to": "guideline_clinical",
-    "n": 65
-   },
-   {
-    "from": "guideline_clinical",
-    "rel": "contains",
-    "to": "section",
-    "n": 50
-   },
-   {
-    "from": "gene",
-    "rel": "interacts with",
-    "to": "gene",
-    "n": 41
-   },
-   {
-    "from": "guideline_pv",
-    "rel": "contains",
-    "to": "section",
-    "n": 40
-   },
-   {
-    "from": "drug",
-    "rel": "mentioned_in",
-    "to": "guideline_pv",
-    "n": 38
-   },
-   {
-    "from": "gene",
-    "rel": "associated with",
-    "to": "phenotype",
-    "n": 33
-   },
-   {
-    "from": "pv_keyword",
-    "rel": "relevant_to",
-    "to": "guideline_pv",
-    "n": 24
-   },
-   {
-    "from": "disease",
-    "rel": "associated with",
-    "to": "gene",
-    "n": 24
-   },
-   {
-    "from": "disease",
-    "rel": "parent",
-    "to": "disease",
-    "n": 21
-   },
-   {
-    "from": "disease",
-    "rel": "addresses",
-    "to": "guideline_clinical",
-    "n": 19
-   },
-   {
-    "from": "phenotype",
-    "rel": "associated with",
-    "to": "gene",
-    "n": 17
-   },
-   {
-    "from": "phenotype",
-    "rel": "guideline_symptom",
-    "to": "guideline",
-    "n": 8
-   },
-   {
-    "from": "guideline_pv",
-    "rel": "cites",
-    "to": "guideline_pv",
-    "n": 5
-   },
-   {
-    "from": "disease",
-    "rel": "indication",
-    "to": "drug",
-    "n": 5
-   },
-   {
-    "from": "drug",
-    "rel": "indication",
-    "to": "guideline_clinical",
-    "n": 3
-   },
-   {
-    "from": "phenotype",
-    "rel": "contraindication",
-    "to": "drug",
-    "n": 1
-   },
-   {
-    "from": "phenotype",
-    "rel": "associated with",
-    "to": "drug",
-    "n": 1
-   },
-   {
-    "from": "drug",
-    "rel": "associated with",
-    "to": "phenotype",
-    "n": 1
-   },
-   {
-    "from": "phenotype",
-    "rel": "phenotype present",
-    "to": "disease",
-    "n": 1
-   }
-  ],
-  "note": "Node and relation TYPES of the atlas graph, counted on a sample. No guideline, section, drug or organization of that sample is published."
- },
  "graph": {
-  "nodes": 102696,
-  "edges": 15402707,
+  "nodes": 171078,
+  "edges": 15552121,
   "node_types": {
+   "guideline_section": 68093,
    "gene": 30574,
    "biological_process": 21428,
    "drug": 13116,
    "molecular_function": 9044,
    "phenotype": 7788,
    "disease": 6518,
-   "guideline": 6169,
+   "guideline": 6447,
    "cellular_component": 3162,
    "pathway": 2685,
    "anatomy": 1481,
-   "exposure": 731
+   "exposure": 731,
+   "knowledge_source": 11
   },
   "relation_types": {
    "associated with": 7629386,
@@ -424,17 +235,20 @@
    "synergistic interaction": 1174674,
    "expression absent": 1135091,
    "interacts with": 724119,
+   "has_section": 68093,
    "indication": 56590,
    "is_a": 47107,
+   "guideline_symptom": 44346,
+   "guideline_drug": 24898,
    "parent": 19943,
+   "guideline_disease": 19199,
    "contraindication": 18530,
    "phenotype present": 16410,
-   "guideline_disease": 12580,
    "target": 12466,
+   "contains_guideline": 6447,
    "enzyme": 4885,
    "transporter": 2779,
    "off-label use": 1102,
-   "guideline_drug": 989,
    "INHIBITOR": 847,
    "carrier": 716,
    "linked to": 697,
@@ -458,6 +272,7 @@
    "NEGATIVE MODULATOR": 3,
    "DEGRADER": 2,
    "OTHER": 1
-  }
+  },
+  "note": "Counted on the graph the retriever loads, kg_with_guidelines.gpickle, built 2026-01-12. Its guideline layer is an earlier, pre-deduplication corpus: 6,447 guideline nodes from 11 sources, carrying 68,093 of the sections. Guideline and section retrieval runs off the 4,078-document index counted above, which holds all 299,850 sections. They are two stores, and neither resolves the other's identifiers."
  }
 }

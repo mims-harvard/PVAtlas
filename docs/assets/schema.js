@@ -6,13 +6,16 @@
    an entity is a circle -- and groups them into four labelled zones so the
    reading order is fixed rather than left to the eye.
 
-   The guideline is in the graph too: the snapshot carries guideline-drug and
-   guideline-disease relations, which is the connector between the left zone
-   and the right one.
+   The guideline is in the graph too: the snapshot carries guideline_drug,
+   guideline_disease and guideline_symptom, which is the connector between the
+   left zone and the right one.
 
-   Counts appear only where the page states them once. The graph's node types
-   are counted on a different basis in stats.json than in the associations
-   card below, so the graph side carries names and not numbers.
+   Every relation name and direction below is the one the graph actually
+   uses, from a directed (x_type, relation, y_type) count of the snapshot the
+   retriever loads. The graph side carries names and not numbers because the
+   associations card below counts drugs that carry a safety relation (11,436)
+   while the node-type count is every drug node (13,116); one name with two
+   numbers on one page is worse than no number.
 
    No document text is drawn and nothing here is queryable.                 */
 (function () {
@@ -99,7 +102,7 @@
   }
 
   pill('org', 108, 112, 136, 36, 'Organization', '19', IND);
-  pill('region', 254, 112, 112, 36, 'Region', '12', IND);
+  pill('region', 254, 112, 112, 36, 'Region', '14', IND);
   doc('guideline', 176, 190, 212, 46, 'Guideline', '4,078', IND);
   doc('gsection', 176, 254, 212, 46, 'Guideline section', '299,850', IND);
   doc('labelver', 176, 364, 212, 46, 'Label version', '3 sources', SKY);
@@ -118,8 +121,8 @@
   });
 
   ent('drug', 452, 288, 48, 'Drug', AMB);
-  ent('event', 690, 268, 48, 'Adverse event', ROSE);
-  ent('phenotype', 626, 440, 44, 'Phenotype', AMB);
+  /* Adverse events are phenotype nodes; the graph has no adverse_event type. */
+  ent('phenotype', 690, 268, 48, 'Phenotype', ROSE);
   ent('disease', 846, 432, 44, 'Disease', AMB);
   ent('gene', 912, 266, 42, 'Gene', TEA);
   ent('pathway', 1082, 266, 42, 'Pathway', TEA);
@@ -155,17 +158,18 @@
 
   edge('org', 'guideline', 'issues', -16, IND);
   edge('guideline', 'region', 'applies to', 16, IND);
-  edge('guideline', 'gsection', 'has', 0, IND);
+  edge('guideline', 'gsection', 'has_section', 0, IND);
   edge('labelver', 'labelsec', 'has', 0, SKY);
   edge('drug', 'labelver', 'has label', -58, SKY);
   edge('case', 'drug', 'names suspect', -22, VIO);
-  edge('case', 'event', 'reports', -26, VIO);
-  edge('drug', 'event', 'associated with', -14, ROSE);
+  edge('case', 'phenotype', 'reports', -26, VIO);
+  edge('drug', 'phenotype', 'adverse drug reaction', -14, ROSE);
   edge('drug', 'disease', 'indication', -14, AMB);
-  edge('drug', 'phenotype', 'phenotype present', -20, AMB);
-  edge('drug', 'gene', 'targets', 112, TEA);
-  edge('gene', 'pathway', 'acts in', 0, TEA);
-  edge('event', 'm0', 'coded as', 0, ROSE);
+  edge('disease', 'phenotype', 'phenotype present', -22, AMB);
+  edge('drug', 'gene', 'target', 112, TEA);
+  edge('pathway', 'gene', 'interacts with', 0, TEA);
+  /* Coding is a lookup across two stores, not an edge of the graph. */
+  edge('phenotype', 'm0', 'coded as', 0, GREY, true);
   for (var i = 1; i < 4; i++) edge('m' + (i - 1), 'm' + i, '', 0, TEA);
 
   /* drug-drug interaction, as a loop */
@@ -174,17 +178,20 @@
               d: 'M' + (D.x - 36) + ',' + (D.y + 32) + ' C' + (D.x - 86) + ',' + (D.y + 112) +
                  ' ' + (D.x + 86) + ',' + (D.y + 112) + ' ' + (D.x + 38) + ',' + (D.y + 30) },
     eLayer);
-  var lw = 'interacts with'.length * 5 + 8;
+  var DD = 'synergistic interaction';
+  var lw = DD.length * 5 + 8;
   s('rect', { class: 'sc-plate', x: D.x - lw / 2, y: D.y + 84, rx: 4, width: lw, height: 14 },
     eLayer);
-  txt(D.x, D.y + 94, 'interacts with', 'sc-t sc-edge-l', eLayer, { 'text-anchor': 'middle' });
+  txt(D.x, D.y + 94, DD, 'sc-t sc-edge-l', eLayer, { 'text-anchor': 'middle' });
 
-  /* the guideline is in the graph as well: the snapshot carries
-     guideline-drug and guideline-disease relations */
+  /* The guideline is in the graph as well, through three relations. The
+     graph's guideline layer is an earlier corpus than the index the left
+     zone counts, so this is a link between two stores, not within one. */
   s('path', { class: 'sc-edge sc-dash', style: 'stroke:' + GREY, 'marker-end': 'url(#ah-g)',
               d: 'M288,262 C332,262 352,276 400,284' }, eLayer);
-  s('rect', { class: 'sc-plate', x: 262, y: 236, rx: 4, width: 152, height: 14 }, eLayer);
-  txt(338, 246, 'guideline–drug, –disease', 'sc-t sc-edge-l', eLayer, { 'text-anchor': 'middle' });
+  s('rect', { class: 'sc-plate', x: 250, y: 236, rx: 4, width: 176, height: 14 }, eLayer);
+  txt(338, 246, 'guideline_drug, _disease, _symptom', 'sc-t sc-edge-l', eLayer,
+      { 'text-anchor': 'middle' });
 
   /* legend */
   var lg = s('g', {});
