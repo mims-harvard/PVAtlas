@@ -203,8 +203,8 @@
       rows: [['Parsed sections', '299,850'], ['Marked useful', '146,956'],
              ['Recovered in a second pass', '2,323'], ['Tables kept', '25,665'],
              ['Regions', '14'], ['Regulators with their own', '7']],
-      body: 'Each guideline is tagged with the region where it applies. ICH, CIOMS and WHO are ' +
-            'tagged global and kept for every case.',
+      body: 'Tagged by the region where it applies. ICH, CIOMS and WHO are global, and kept ' +
+            'for every case.',
       when: 'publication year of the guideline', dated: true,
       nope: 'The text belongs to the body that issued it. The pipeline is published; no ' +
             'guideline text, section, outline or index built from one.' },
@@ -213,9 +213,9 @@
       rows: [['openFDA', 'FDA Structured Product Labeling'],
              ['DailyMed', 'the original SPL files'],
              ['EMA', 'summaries of product characteristics']],
-      body: 'The prescribing information is what decides whether a reaction is expected. Drug ' +
-            'names are normalized to one ingredient through RxNav and RxNorm first, since a case ' +
-            'may name a brand, a salt form or a non-English spelling.',
+      body: 'The prescribing information decides whether a reaction is expected. Names are ' +
+            'normalized to one ingredient through RxNav and RxNorm, since a case may name a ' +
+            'brand, a salt form or a non-English spelling.',
       when: 'effective date of the version in force on the date of the case', dated: true },
     { name: 'Case safety reports', live: 'live, and one private corpus', color: '#8B5CF6',
       n: '1.1M+', unit: 'reports from over 200 countries',
@@ -223,8 +223,8 @@
              ['Marketing authorization holder', '4.5M, 2000–2022'],
              ['Counts returned', 'N, n_drug, n_AE, n_drug,AE']],
       body: 'A FAERS query returns the four counts disproportionality analysis needs. The ' +
-            'holder’s database records far more per case: the patient, the concomitant and ' +
-            'suspected drugs, the outcomes at follow-up and the reporter’s narrative.',
+            'holder’s database records far more per case: the suspected and concomitant drugs, ' +
+            'the outcomes at follow-up and the reporter’s narrative.',
       when: 'receipt date of the report', dated: true,
       nope: 'Private, held under a data use agreement. Nothing derived from it is in this ' +
             'repository.' },
@@ -242,9 +242,8 @@
       rows: [['Drug–drug', '1,176,039'], ['Drug–disease', '68,853'],
              ['Drug–phenotype', '10,918'], ['Drugs', '11,436'],
              ['Diseases', '2,103'], ['Phenotypes', '501']],
-      body: 'From a curated biomedical knowledge graph combining DrugBank, the EMA, the Gene ' +
-            'Ontology, the Human Phenotype Ontology and KEGG, with entities normalized to ' +
-            'standard identifiers.',
+      body: 'From a curated biomedical knowledge graph — DrugBank, the EMA, the Gene Ontology, ' +
+            'the Human Phenotype Ontology, KEGG — normalized to standard identifiers.',
       when: 'nothing. One graph snapshot, with no per-record date', dated: false },
     { name: 'Drug pharmacology', live: 'fixed snapshot', color: '#F43F5E',
       n: '13,116', unit: 'drugs with their mechanism',
@@ -365,17 +364,17 @@
   /* ── pipeline ───────────────────────────────────────────────────────── */
   var STEPS = [
     ['Parse', 'PDF → Markdown → section tree',
-     'Converted to Markdown, which loses heading levels, so the section structure is rebuilt ' +
-     'while parsing. HTML tables are kept.',
+     'Markdown loses heading levels, so the section tree is rebuilt while parsing. HTML ' +
+     'tables are kept.',
      [['Guidelines', '4,078'], ['Sections', '299,850'], ['Tables', '25,665']]],
     ['Mark', 'useful, or not — nothing deleted',
-     'An LLM decides whether a section carries clinical or safety content, as opposed to a ' +
-     'table of contents, a reference list or a version note. A second pass recovers PV sections ' +
-     'the first missed, by matching titles against a fixed list of regulatory terms.',
+     'An LLM decides whether a section carries clinical or safety content, rather than a ' +
+     'table of contents, a reference list or a version note. A second pass recovers PV ' +
+     'sections the first missed, by title.',
      [['Marked useful', '146,956'], ['Recovered in pass 2', '2,323'], ['Deleted', 'nothing']]],
     ['Index', 'MedCPT embeddings in FAISS',
      'Every section is embedded with MedCPT and stored in FAISS. The usefulness mark is ' +
-     'applied when a query is answered, not when the index is built.',
+     'applied at query time, not at build time.',
      [['Embedded', 'all 299,850'], ['Encoder', 'MedCPT'], ['Index', 'FAISS']]]
   ];
   var W1 = [['Guideline description', 0.5], ['Keyword match', 0.3], ['Title match', 0.2],

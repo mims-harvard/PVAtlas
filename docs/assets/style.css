@@ -61,6 +61,69 @@ h1, h2, h3 {
   font-weight: 600;
 }
 
+/* ---------- Prose ----------
+   Four classes carry every paragraph on the page. The measure is capped in
+   characters, not pixels: a line longer than about 68 is what makes a page
+   read as a wall of text, whatever the font size. */
+
+/* The one paragraph under a tab's own heading. */
+.lede {
+  max-width: 62ch;
+  font-size: 1.0rem;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+/* A note under a figure or a table: smaller, lighter, same measure. */
+.caption {
+  max-width: 68ch;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.caption strong { color: var(--ink-soft); font-weight: 600; }
+
+/* A section heading inside a tab, and the one line that may follow it. */
+.sec-h {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  margin-bottom: 0.25rem;
+}
+.sec-sub {
+  max-width: 62ch;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--muted);
+  margin-bottom: 1.25rem;
+}
+
+/* A disclosure for the paragraph a first reader does not need on screen.
+   The summary is a pill, so a closed one reads as an affordance and not as
+   another line of prose. */
+details.more > summary {
+  cursor: pointer;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  padding: 0.36rem 0.85rem;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::before { content: "+"; font-weight: 700; color: var(--subtle); }
+details.more[open] > summary::before { content: "\2212"; }
+details.more > summary:hover {
+  color: var(--ink);
+  border-color: var(--subtle);
+  background: var(--bg-soft);
+}
+
 /* ---------- Header ---------- */
 header {
   background: rgba(255, 255, 255, 0.75);
