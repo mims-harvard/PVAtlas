@@ -350,6 +350,47 @@ details.more > summary:hover {
 }
 .d-b-v { font-size: 0.8rem; line-height: 1.55; color: var(--ink-soft); }
 
+/* A source's two links into the environment: the actions that reach it, and
+   the identifier its records carry. */
+.reach {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: 0.35rem 0.8rem;
+  align-items: start;
+  padding-top: 0.7rem;
+  border-top: 1px dashed var(--hairline);
+}
+.reach-k {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--subtle);
+  padding-top: 0.2rem;
+  white-space: nowrap;
+}
+.reach-ref {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* An action name is a link into the console, anywhere it appears. */
+.goact {
+  display: inline-block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+  background: var(--bg-dim);
+  border: 1px solid transparent;
+  border-radius: 5px;
+  padding: 0.12rem 0.4rem;
+  margin: 0 0.25rem 0.25rem 0;
+  cursor: pointer;
+  transition: border-color 0.12s, color 0.12s;
+}
+.goact:hover { color: var(--indigo); border-color: #C7D2FE; }
+
 /* ---------- Header ---------- */
 header {
   background: rgba(255, 255, 255, 0.75);

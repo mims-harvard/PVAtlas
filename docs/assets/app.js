@@ -201,6 +201,7 @@
   /* ── records ────────────────────────────────────────────────────────── */
   var RECORDS = [
     { name: 'Guidelines', live: 'fixed snapshot, local index', color: '#4F46E5',
+      ref: '[G_\u2026]', acts: ['search_pv_guideline', 'search_clinical_guideline'],
       n: '4,078', unit: 'guidelines from 19 organizations',
       rows: [['Parsed sections', '299,850'], ['Marked useful', '146,956'],
              ['Recovered in a second pass', '2,323'], ['Tables kept', '25,665'],
@@ -211,6 +212,7 @@
       nope: 'The text belongs to the body that issued it. The pipeline is published; no ' +
             'guideline text, section, outline or index built from one.' },
     { name: 'Drug labels', live: 'queried live', color: '#0EA5E9',
+      ref: '[L_\u2026]', acts: ['search_drug_label'],
       n: '3', unit: 'label sources, queried during the episode',
       rows: [['openFDA', 'FDA Structured Product Labeling'],
              ['DailyMed', 'the original SPL files'],
@@ -220,6 +222,7 @@
             'brand, a salt form or a non-English spelling.',
       when: 'effective date of the version in force on the date of the case', dated: true },
     { name: 'Case safety reports', live: 'live, and one private corpus', color: '#8B5CF6',
+      ref: '[F_\u2026]', acts: ['search_faers_signal'],
       n: '1.1M+', unit: 'reports from over 200 countries',
       rows: [['FAERS, through openFDA', '~28M since 2004'],
              ['Marketing authorization holder', '4.5M, 2000–2022'],
@@ -231,6 +234,7 @@
       nope: 'Private, held under a data use agreement. Nothing derived from it is in this ' +
             'repository.' },
     { name: 'MedDRA', live: 'fixed snapshot, one version', color: '#14B8A6',
+      ref: '[M_\u2026]', acts: ['lookup_meddra_code'],
       n: '91,317', unit: 'distinct MedDRA codes, through UMLS',
       rows: [['Preferred terms', '26,641'], ['Lowest level terms', '79,661'],
              ['High level terms', '1,738'], ['High level group terms', '337'],
@@ -240,6 +244,8 @@
       when: 'nothing: a dictionary has no per-record date, and the answer says so', dated: false,
       nope: 'MedDRA and UMLS are licensed. Obtain them from the MSSO and the NLM directly.' },
     { name: 'Drug safety associations', live: 'fixed snapshot', color: '#F59E0B',
+      ref: '[K_\u2026]', acts: ['search_drug_adverse_effects', 'search_drug_interactions',
+                            'search_drug_class_safety'],
       n: '1,255,810', unit: 'associations in the curated graph',
       rows: [['Drug–drug', '1,176,039'], ['Drug–disease', '68,853'],
              ['Drug–phenotype', '10,918'], ['Drugs', '11,436'],
@@ -248,6 +254,7 @@
             'the Human Phenotype Ontology, KEGG — normalized to standard identifiers.',
       when: 'nothing. One graph snapshot, with no per-record date', dated: false },
     { name: 'Drug pharmacology', live: 'fixed snapshot', color: '#F43F5E',
+      ref: '[L_\u2026] [K_\u2026]', acts: ['lookup_drug_pharmacology'],
       n: '13,116', unit: 'drugs with their mechanism',
       rows: [['Linked to', 'targets and interacting proteins'],
              ['And to', 'processes, functions, pathways'],
@@ -256,6 +263,14 @@
             'target takes part in.',
       when: 'nothing. One graph snapshot, with no per-record date', dated: false }
   ];
+
+  /* An action name anywhere on the site is a link into the console. */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.goact') : null;
+    if (!b) return;
+    show('actions');
+    openAction(b.getAttribute('data-goto'));
+  });
 
   function records() {
     $('#record-cards').innerHTML = RECORDS.map(function (r) {
@@ -267,6 +282,12 @@
         '<div class="rec-sub">' + esc(r.unit) + '</div></div>' +
         '<dl>' + r.rows.map(function (x) {
           return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
+        '<div class="reach"><div class="reach-k">Reached by</div><div>' +
+          r.acts.map(function (n) {
+            return '<button class="goact" data-goto="' + esc(n) + '">' + esc(n) + '</button>';
+          }).join('') + '</div>' +
+          '<div class="reach-k">Records carry</div>' +
+          '<div><code class="reach-ref">' + esc(r.ref) + '</code></div></div>' +
         '<details class="more rec-more"><summary>' +
           (r.nope ? 'What it is, and what is not published' : 'What it is') + '</summary>' +
           '<p class="text-sm leading-relaxed mt-3">' + esc(r.body) + '</p>' +

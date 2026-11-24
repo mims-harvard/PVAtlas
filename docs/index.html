@@ -178,9 +178,10 @@
 <!-- ─────────────────────────────── records ────────────────────────────── -->
 <section id="tab-records" class="tabpane hidden">
   <div class="pt-10 pb-6 max-w-3xl">
-    <h2 class="text-3xl font-semibold">What the environment holds</h2>
-    <p class="lede mt-3">Six kinds of source: three queried live, three a fixed snapshot. Each
-      card says what the date rule lands on.</p>
+    <h2 class="text-3xl font-semibold">The observation space</h2>
+    <p class="lede mt-3">Everything an action can return. Six kinds of source &mdash; three
+      queried live, three a fixed snapshot &mdash; and each card says which actions reach it,
+      what identifier its records carry, and which date the rule lands on.</p>
   </div>
   <div class="card !p-3 md:!p-5 mb-6">
     <div class="schema-wrap">
@@ -197,7 +198,7 @@
 
   <div id="record-cards" class="grid md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
 
-  <div class="card mt-6">
+  <div class="card mt-8">
     <div class="card-title">The drug safety graph, by node type</div>
     <p class="text-sm text-muted mt-1">Node counts. The graph itself is not published.</p>
     <div id="ch-kg" style="height:300px"></div>
@@ -315,18 +316,20 @@
 <!-- ─────────────────────────────── pipeline ───────────────────────────── -->
 <section id="tab-pipeline" class="tabpane hidden">
   <div class="pt-10 pb-6 max-w-3xl">
-    <h2 class="text-3xl font-semibold">How a guideline becomes searchable</h2>
-    <p class="lede mt-3">From a PDF to passages an agent can retrieve and cite. The code is
+    <h2 class="text-3xl font-semibold">Where the work happens</h2>
+    <p class="lede mt-3">This environment does its work at two moments: once offline, when a
+      document enters it, and once per action, when one is answered. The code for both is
       published; the text it produces is not.</p>
   </div>
 
+  <h3 class="sec-h">Build time &mdash; a document enters the environment</h3>
+  <p class="sec-sub">Run once over the corpus. Nothing here happens while an episode is
+    running.</p>
   <div class="steps mb-4" id="steps"></div>
-  <p class="caption mb-14">All sections are embedded; the usefulness mark is applied at query
-    time, so changing it costs a query, not a rebuild.</p>
 
-  <h2 class="sec-h">How a query is answered</h2>
-  <p class="sec-sub">Two stages, so a passage is always read inside the guideline it belongs
-    to.</p>
+  <h3 class="sec-h">Query time &mdash; an action is answered</h3>
+  <p class="sec-sub">Run on every guideline action, between the call and the answer. Two stages,
+    so a passage is always read inside the guideline it belongs to.</p>
 
   <div class="grid lg:grid-cols-2 gap-5 mb-6">
     <div class="card">
@@ -349,10 +352,21 @@
     </div>
   </div>
 
-  <div class="card">
-    <div class="card-title">Why tables are kept</div>
-    <p class="text-sm leading-relaxed mt-2">Guidance given in a table is guidance: flattening it
-      loses the RUCAM grid outright. HTML tables are kept, <strong>25,665</strong> of them.</p>
+  <div class="grid md:grid-cols-2 gap-5">
+    <div class="card">
+      <div class="card-title">Why tables are kept</div>
+      <p class="text-sm leading-relaxed mt-2">Guidance given in a table is guidance: flattening
+        it loses the RUCAM grid outright. HTML tables are kept,
+        <strong>25,665</strong> of them.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">What leaves the pipeline</div>
+      <p class="text-sm leading-relaxed mt-2">Sections, each with the identifier its citation is
+        checked against and the date the rule is applied to. That is the record an action
+        returns &mdash; see it in the
+        <button class="goact" data-goto="search_pv_guideline">search_pv_guideline</button>
+        console.</p>
+    </div>
   </div>
 </section>
 
