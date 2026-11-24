@@ -542,6 +542,119 @@ details.more > summary:hover {
   .ep-arrow { display: none; }
 }
 
+/* The hero carries a second column on a wide screen: the headline says what
+   this is, the panel beside it shows what it does. */
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+@media (min-width: 1040px) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); gap: 3.5rem; }
+}
+.hero-left { min-width: 0; }
+
+.hero-turn {
+  border: 1px solid var(--hairline);
+  border-radius: 1rem;
+  background: #fff;
+  padding: 1.1rem 1.2rem 1.2rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  min-width: 0;
+}
+.ht-h {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--subtle);
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--hairline);
+}
+.ht-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: #14B8A6;
+  flex: none;
+}
+.ht-lbl {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--subtle);
+  margin: 0.95rem 0 0.4rem;
+}
+.ht-pre {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.68rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  background: var(--bg-soft);
+  border: 1px solid var(--hairline);
+  border-radius: 0.55rem;
+  padding: 0.7rem 0.8rem;
+  margin: 0;
+  overflow-x: auto;
+  white-space: pre;
+}
+.ht-foot {
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-top: 0.9rem;
+}
+
+/* Cite: the entry on one side, what a reader does next on the other. */
+.cite-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  max-width: 68rem;
+}
+@media (min-width: 900px) {
+  .cite-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 2rem; }
+}
+.cite-links { display: grid; gap: 0.5rem; margin-top: 0.7rem; }
+.cite-links a {
+  font-size: 0.88rem;
+  color: var(--indigo);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+.cite-links a::after { content: "\2197"; font-size: 0.78em; color: var(--subtle); }
+.cite-links a:hover { text-decoration: underline; }
+
+/* Catalogue. The facet's number is the useful part; a hue hashed from the
+   publisher's name was not. */
+.facet-n {
+  font-size: 0.68rem;
+  color: var(--subtle);
+  font-variant-numeric: tabular-nums;
+  margin-left: 0.15rem;
+}
+.facet[aria-pressed="true"] .facet-n { color: rgba(255, 255, 255, 0.72); }
+.cat-t { color: var(--ink); }
+.cat-y { font-variant-numeric: tabular-nums; }
+.pvtag {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--indigo);
+  background: var(--indigo-soft);
+  border-radius: 4px;
+  padding: 0.08rem 0.32rem;
+  margin-left: 0.35rem;
+  vertical-align: 0.1em;
+}
+
 /* ---------- Header ---------- */
 header {
   background: rgba(255, 255, 255, 0.75);

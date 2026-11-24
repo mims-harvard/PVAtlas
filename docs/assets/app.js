@@ -595,17 +595,15 @@
     if (reset) { shown = 0; $('#c-rows').innerHTML = ''; }
     var slice = filtered.slice(shown, shown + PAGE);
     $('#c-rows').insertAdjacentHTML('beforeend', slice.map(function (r) {
-      var badge = '<span class="orgdot" style="background:' + colorFor(r.organization) + '">' +
-        esc(r.organization.slice(0, 4)) + '</span>';
       var title = r.url
         ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer" class="hover:underline">' +
           esc(r.title) + '</a>'
         : esc(r.title);
-      return '<div class="cat-row"><span class="flex items-start gap-3">' + badge +
-        '<span class="leading-snug">' + title +
-        (r.pv ? ' <span class="act-badge" style="margin-left:.3rem">PV</span>' : '') +
-        '</span></span><span>' + esc(r.organization) + '</span><span>' +
-        esc(r.region || '—') + '</span><span>' + esc(r.year || '—') + '</span></div>';
+      return '<div class="cat-row"><span class="leading-snug cat-t">' + title +
+        (r.pv ? ' <span class="pvtag">PV</span>' : '') +
+        '</span><span>' + esc(r.organization) + '</span><span>' +
+        esc(r.region || '—') + '</span><span class="cat-y">' + esc(r.year || '—') +
+        '</span></div>';
     }).join(''));
     shown += slice.length;
     $('#c-more').style.display = shown < filtered.length ? '' : 'none';
@@ -623,17 +621,23 @@
   }
 
   function catalogue(rows, S) {
-    CAT = rows;
+    /* Newest first. In file order the first screen is a dozen documents from
+       whichever organization sorts first, which reads as a dump. */
+    CAT = rows.slice().sort(function (x, y) {
+      return (parseInt(y.year, 10) || 0) - (parseInt(x.year, 10) || 0);
+    });
+    rows = CAT;
     if (window.Fuse) FUSE = new Fuse(rows, { keys: ['title'], threshold: 0.34, ignoreLocation: true });
     var orgs = Object.keys(S.by_organization).slice(0, 10);
     var regs = Object.keys(S.by_region).slice(0, 8);
     $('#c-facets').innerHTML =
       orgs.map(function (o) { return '<button class="facet" data-k="org" data-v="' + esc(o) +
-        '" aria-pressed="false"><span class="legend-dot" style="background:' + colorFor(o) +
-        '"></span>' + esc(o) + '</button>'; }).join('') +
+        '" aria-pressed="false">' + esc(o) + '<span class="facet-n">' +
+        fmt(S.by_organization[o]) + '</span></button>'; }).join('') +
       '<span class="w-full"></span>' +
       regs.map(function (o) { return '<button class="facet" data-k="region" data-v="' + esc(o) +
-        '" aria-pressed="false">' + esc(o) + '</button>'; }).join('');
+        '" aria-pressed="false">' + esc(o) + '<span class="facet-n">' +
+        fmt(S.by_region[o]) + '</span></button>'; }).join('');
     $('#c-facets').addEventListener('click', function (e) {
       var b = e.target.closest('.facet');
       if (!b) return;
