@@ -265,8 +265,11 @@
         '<div class="rec-sub">' + esc(r.unit) + '</div></div>' +
         '<dl>' + r.rows.map(function (x) {
           return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
-        '<p class="text-sm leading-relaxed">' + esc(r.body) + '</p>' +
-        (r.nope ? '<p class="nope"><strong>Not published.</strong> ' + esc(r.nope) + '</p>' : '') +
+        '<details class="more rec-more"><summary>' +
+          (r.nope ? 'What it is, and what is not published' : 'What it is') + '</summary>' +
+          '<p class="text-sm leading-relaxed mt-3">' + esc(r.body) + '</p>' +
+          (r.nope ? '<p class="nope mt-2"><strong>Not published.</strong> ' + esc(r.nope) +
+                    '</p>' : '') + '</details>' +
         '<div class="when ' + (r.dated ? 'dated' : 'undated') + '">' + CAL +
         '<span>Bounded by ' + (r.dated ? 'the ' : '') + esc(r.when) + '</span></div></div>';
     }).join('');
@@ -317,17 +320,29 @@
   ];
 
   function actions() {
-    $('#action-grid').innerHTML =
-      '<div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">' + ACTS.map(function (a) {
-        return '<div class="card flex flex-col gap-2">' +
-          '<div class="small-caps" style="color:' + a[1] + '">' + esc(a[0]) + '</div>' +
-          '<div class="flex items-baseline gap-2 flex-wrap">' +
-          '<code class="font-mono text-sm font-semibold" style="color:var(--ink)">' + esc(a[2]) +
-          '</code><span class="act-badge">' + esc(a[3]) + '</span></div>' +
-          '<p class="text-sm leading-relaxed">' + esc(a[4]) + '</p>' +
-          '<div class="when ' + (a[6] ? 'dated' : 'undated') + '">' + CAL + '<span>Bounded by ' +
-          (a[6] ? 'the ' : '') + esc(a[5]) + '</span></div></div>';
-      }).join('') + '</div>';
+    /* The nine actions fall into four groups and arrive already in group
+       order, so one pass collects them without sorting. */
+    var GRPS = [];
+    ACTS.forEach(function (a) {
+      var g = GRPS[GRPS.length - 1];
+      if (!g || g.name !== a[0]) { g = { name: a[0], color: a[1], rows: [] }; GRPS.push(g); }
+      g.rows.push(a);
+    });
+    $('#action-grid').innerHTML = GRPS.map(function (g) {
+      return '<div class="act-grp">' +
+        '<div class="act-grp-h small-caps" style="color:' + g.color + '">' + esc(g.name) +
+        '<span class="act-grp-n">' + g.rows.length + '</span></div>' +
+        '<div class="act-rows">' + g.rows.map(function (a) {
+          return '<div class="act-row" style="--act:' + a[1] + '">' +
+            '<div class="act-row-h">' +
+            '<code class="font-mono text-sm font-semibold">' + esc(a[2]) + '</code>' +
+            '<span class="act-badge">' + esc(a[3]) + '</span>' +
+            '<span class="act-when ' + (a[6] ? 'dated' : 'undated') +
+            '" title="Bounded by ' + (a[6] ? 'the ' : '') + esc(a[5]) + '">' +
+            (a[6] ? 'dated' : 'no date field') + '</span></div>' +
+            '<p class="act-desc">' + esc(a[4]) + '</p></div>';
+        }).join('') + '</div></div>';
+    }).join('');
 
     $('#refids').innerHTML = REFIDS.map(function (r) {
       return '<div class="flex items-baseline gap-2 text-sm">' +

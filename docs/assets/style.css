@@ -124,6 +124,64 @@ details.more > summary:hover {
   background: var(--bg-soft);
 }
 
+/* ---------- The action list ----------
+   Nine actions in four labelled groups. A row is a name, its reference
+   prefix and whether a date bounds it; the sentence that says which date
+   is on the pill's title, not on the page. */
+.act-grp { margin-bottom: 1.6rem; }
+.act-grp-h {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: 0.2rem;
+}
+.act-grp-n {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--subtle);
+  letter-spacing: 0;
+}
+.act-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  gap: 0 2.2rem;
+}
+.act-row {
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--hairline);
+  min-width: 0;
+}
+.act-row-h { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+.act-row-h code { color: var(--act, var(--ink)); }
+.act-row-h .act-badge { margin-left: 0; color: var(--subtle); }
+.act-desc {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-top: 0.3rem;
+  max-width: 54ch;
+}
+.act-when {
+  margin-left: auto;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  cursor: help;
+  white-space: nowrap;
+}
+.act-when.dated { color: #9D174D; background: #FDF2F8; }
+.act-when.undated { color: var(--subtle); background: var(--bg-dim); }
+
+/* The folded half of a record card sits below the figures, so it keeps the
+   card's own left edge rather than starting a block of its own. */
+.rec-more { margin-top: -0.1rem; }
+.rec-more > summary { font-size: 0.78rem; }
+
 /* ---------- Header ---------- */
 header {
   background: rgba(255, 255, 255, 0.75);
