@@ -12,10 +12,23 @@ from __future__ import annotations
 import json
 import pathlib
 import re
+import subprocess
 import sys
 
 DOCS = pathlib.Path(__file__).resolve().parents[1] / "docs"
 KEEP = {"id", "title", "organization", "region", "year", "url", "pv"}
+
+
+def tracked(js: str) -> bool:
+    """Every data/ URL the page fetches must be a file git will publish."""
+    urls = sorted(set(re.findall(r"fetch\(\s*['\"](data/[^'\"]+)", js)))
+    for u in urls:
+        r = subprocess.run(["git", "ls-files", "--error-unmatch", f"docs/{u}"],
+                           cwd=DOCS.parent, capture_output=True)
+        if r.returncode != 0:
+            print(f"    docs/{u} is fetched by the page but not tracked by git")
+            return False
+    return bool(urls)
 
 
 def main() -> int:
@@ -42,6 +55,10 @@ def main() -> int:
          max((len(r["title"]) for r in cat), default=0) <= 400),
         ("the page fetches its own data files and nothing else",
          all(u.startswith("data/") for u in re.findall(r"fetch\(\s*['\"]([^'\"]+)", js))),
+        # A file can sit in docs/data/, pass every check here, and still 404 on
+        # the published site, because .gitignore ignores *.json and only names
+        # a few exceptions. That is silent: the page just loses a feature.
+        ("every data file the page fetches is tracked by git", tracked(js)),
         ("no endpoint an agent could query",
          not re.search(r"localhost|127\.0\.0\.1|tool_proxy|MCP_BASE", js + html)),
         ("no publisher logo",
