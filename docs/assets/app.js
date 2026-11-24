@@ -30,7 +30,7 @@
     '<rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>';
 
   /* ── tabs ───────────────────────────────────────────────────────────── */
-  var TABS = ['overview', 'records', 'actions', 'pipeline', 'catalogue', 'cite'];
+  var TABS = ['overview', 'records', 'actions', 'verifier', 'pipeline', 'catalogue', 'cite'];
   function resizeCharts() { Object.keys(ECH).forEach(function (k) { ECH[k].resize(); }); }
   window.addEventListener('resize', resizeCharts);
 
@@ -123,8 +123,8 @@
     var hs = $('#hero-sub');
     if (hs) {
       hs.innerHTML = fmt(S.corpus_as_measured.guidelines) + ' guidelines &middot; ' +
-        fmt(S.graph.nodes) + ' graph nodes &middot; ' +
-        S.corpus_as_measured.organizations + ' publishing organizations';
+        fmt(S.corpus_as_measured.organizations) + ' publishing organizations &middot; ' +
+        'nine query actions';
     }
 
     $('#statrow').innerHTML = cells.map(function (c, i) {

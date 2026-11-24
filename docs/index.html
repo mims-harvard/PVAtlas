@@ -86,6 +86,7 @@
       <button class="tab-btn active" data-tab="overview">Overview</button>
       <button class="tab-btn" data-tab="records">Observations</button>
       <button class="tab-btn" data-tab="actions">Actions</button>
+      <button class="tab-btn" data-tab="verifier">Verifier</button>
       <button class="tab-btn" data-tab="pipeline">Internals</button>
       <button class="tab-btn" data-tab="catalogue">Catalogue</button>
       <button class="tab-btn" data-tab="cite">Cite</button>
@@ -123,28 +124,30 @@
       <button class="tryq" data-q="immunotherapy">immunotherapy</button>
     </div>
 
-    <div class="mt-7 flex flex-wrap gap-3">
-      <a class="btn-primary" href="https://github.com/mims-harvard/PVAtlas">PVAtlas on GitHub</a>
-      <a class="btn-secondary" href="https://github.com/mims-harvard/PVigil">PVigil, the agent</a>
+    <div class="mt-7 links">
+      <a class="plink" href="#cite" data-tab-link="cite">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+             aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+        <span><strong>Paper</strong><em>Preprint &middot; cite</em></span>
+      </a>
+      <a class="plink" href="https://github.com/mims-harvard/PVAtlas">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.9 5.33.9 11.6c0 4.9 3.17 9.06 7.57 10.53.55.1.75-.24.75-.53v-1.9c-3.08.67-3.73-1.3-3.73-1.3-.5-1.29-1.23-1.63-1.23-1.63-1-.69.08-.67.08-.67 1.11.08 1.7 1.14 1.7 1.14.99 1.7 2.59 1.2 3.22.92.1-.72.39-1.2.7-1.48-2.46-.28-5.05-1.23-5.05-5.48 0-1.21.43-2.2 1.14-2.98-.11-.28-.5-1.41.11-2.94 0 0 .93-.3 3.05 1.14a10.6 10.6 0 0 1 5.56 0c2.12-1.44 3.05-1.14 3.05-1.14.61 1.53.22 2.66.11 2.94.71.78 1.14 1.77 1.14 2.98 0 4.26-2.6 5.2-5.07 5.47.4.35.76 1.03.76 2.08v3.08c0 .3.2.64.76.53A11.11 11.11 0 0 0 23.1 11.6C23.1 5.33 18.27.5 12 .5z"/></svg>
+        <span><strong>PVAtlas</strong><em>The environment</em></span>
+      </a>
+      <a class="plink" href="https://github.com/mims-harvard/PVigil">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.9 5.33.9 11.6c0 4.9 3.17 9.06 7.57 10.53.55.1.75-.24.75-.53v-1.9c-3.08.67-3.73-1.3-3.73-1.3-.5-1.29-1.23-1.63-1.23-1.63-1-.69.08-.67.08-.67 1.11.08 1.7 1.14 1.7 1.14.99 1.7 2.59 1.2 3.22.92.1-.72.39-1.2.7-1.48-2.46-.28-5.05-1.23-5.05-5.48 0-1.21.43-2.2 1.14-2.98-.11-.28-.5-1.41.11-2.94 0 0 .93-.3 3.05 1.14a10.6 10.6 0 0 1 5.56 0c2.12-1.44 3.05-1.14 3.05-1.14.61 1.53.22 2.66.11 2.94.71.78 1.14 1.77 1.14 2.98 0 4.26-2.6 5.2-5.07 5.47.4.35.76 1.03.76 2.08v3.08c0 .3.2.64.76.53A11.11 11.11 0 0 0 23.1 11.6C23.1 5.33 18.27.5 12 .5z"/></svg>
+        <span><strong>PVigil</strong><em>The agent</em></span>
+      </a>
     </div>
    </div>
 
-   <!-- What the thing actually does, in one turn. Same payload shape as the
-        Actions tab; this is the short answer, that is the long one. -->
-   <aside class="hero-turn" aria-label="One turn of an episode">
-     <div class="ht-h"><span class="ht-dot"></span>One turn</div>
-     <div class="ht-lbl">The agent emits</div>
-     <pre class="ht-pre">{"name": "search_drug_label",
- "arguments": {"drug": "&hellip;",
-               "section": "adverse_reactions"}}</pre>
-     <div class="ht-lbl">The environment answers</div>
-     <pre class="ht-pre">{"success": true,
- "sections": [{"ref_id": "[L_2]", &hellip;}],
- "as_of_date": "20210304",
- "date_gated": true,
- "num_dropped_after_cutoff": 2}</pre>
-     <div class="ht-foot">No date in the call. The episode&rsquo;s bounds come back on
-       every answer.</div>
+   <!-- The cutoff doing its work. A call and its answer said what the wire
+        looks like; this says why the wire is shaped that way. -->
+   <aside class="hero-fig">
+     <div class="hf-h">The episode’s bounds, applied</div>
+     <svg id="gate-svg"></svg>
+     <div class="hf-foot">The environment applies the cutoff, not the agent. What survives
+       carries the identifier its citation is checked against.</div>
    </aside>
   </div>
 
@@ -375,6 +378,44 @@
 </section>
 
 <!-- ─────────────────────────────── pipeline ───────────────────────────── -->
+<!-- ──────────────────────────── verifier ───────────────────────────── -->
+<section id="tab-verifier" class="tabpane hidden">
+  <div class="pt-10 pb-6 max-w-3xl">
+    <h2 class="text-3xl font-semibold">How a reasoning trace is checked</h2>
+    <p class="lede mt-3">An answer in this environment is not prose to be graded for
+      plausibility. Every statement names a record, and a record either came back in this
+      episode or it did not.</p>
+  </div>
+
+  <div class="card !p-3 md:!p-5 mb-5">
+    <div class="ver-wrap"><svg id="ver-svg"></svg></div>
+  </div>
+
+  <div class="grid md:grid-cols-3 gap-5 mb-12">
+    <div class="card">
+      <div class="card-title">The identifier is the hinge</div>
+      <p class="text-sm leading-relaxed mt-2">It is derived from the record’s own source
+        keys, not from a counter that restarts each call. The same section keeps the same
+        identifier in every turn of the episode, so two turns cannot collide and a citation
+        cannot be satisfied by accident.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">What the check can decide</div>
+      <p class="text-sm leading-relaxed mt-2">Whether a cited record was returned to this
+        episode, and under which bounds it was served. It does not decide whether the
+        reasoning is sound &mdash; it decides whether the reasoning is <em>attached</em> to
+        something the environment actually produced.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Why the bounds matter here</div>
+      <p class="text-sm leading-relaxed mt-2">A statement justified by a document published
+        after the episode’s date would read as well-grounded. Because the cutoff is applied
+        before the record is ever returned, such a record is not in the set a citation can
+        name.</p>
+    </div>
+  </div>
+</section>
+
 <section id="tab-pipeline" class="tabpane hidden">
   <div class="pt-10 pb-6 max-w-3xl">
     <h2 class="text-3xl font-semibold">Where the work happens</h2>
@@ -492,6 +533,7 @@
 </footer>
 
 <script src="assets/app.js"></script>
+<script src="assets/anim.js"></script>
 <script src="assets/schema.js"></script>
 </body>
 </html>
