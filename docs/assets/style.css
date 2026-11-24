@@ -466,26 +466,6 @@ details.more > summary:hover {
   border-color: #A5B4FC;
   box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
 }
-.hero-try {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin-top: 0.85rem;
-  font-size: 0.78rem;
-  color: var(--subtle);
-}
-.tryq {
-  border: 1px solid var(--hairline);
-  background: #fff;
-  border-radius: 999px;
-  padding: 0.26rem 0.72rem;
-  font-size: 0.78rem;
-  color: var(--ink-soft);
-  cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
-}
-.tryq:hover { border-color: #A5B4FC; color: var(--indigo); }
 
 /* The figures, sized to be the point of the screen. */
 .glance {

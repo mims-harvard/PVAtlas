@@ -319,11 +319,6 @@
       if (e.key === 'Enter' && this.value.trim()) findInCatalogue(this.value.trim());
     });
   }
-  document.addEventListener('click', function (e) {
-    var t = e.target.closest ? e.target.closest('.tryq') : null;
-    if (t) findInCatalogue(t.getAttribute('data-q'));
-  });
-
   /* An action name anywhere on the site is a link into the console. */
   document.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('.goact') : null;
