@@ -354,12 +354,16 @@ details.more > summary:hover {
    the identifier its records carry. */
 .reach {
   display: grid;
-  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
-  gap: 0.35rem 0.8rem;
-  align-items: start;
+  gap: 0.2rem;
   padding-top: 0.7rem;
   border-top: 1px dashed var(--hairline);
+  /* The card is stretched to its row. Let the whole closing group fall to the
+     bottom together, so the slack sits under the figures instead of opening a
+     gap between the fold and the date chip. */
+  margin-top: auto;
 }
+.reach-k:not(:first-child) { margin-top: 0.45rem; }
+.rec .when { margin-top: 0.55rem; }
 .reach-k {
   font-size: 0.66rem;
   font-weight: 700;

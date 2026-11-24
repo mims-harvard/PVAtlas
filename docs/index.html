@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>PVAtlas — a global pharmacovigilance environment</title>
-<meta name="description" content="PVAtlas brings the records a drug safety reviewer consults into one environment an agent can act in: guidelines, drug labels, case safety reports, MedDRA, drug safety associations and pharmacology, through nine query actions, every one of them bound by the date and the region of the case."/>
+<meta name="description" content="PVAtlas is a pharmacovigilance environment an agent can act in: an observation space of guidelines, drug labels, case safety reports, MedDRA, drug safety associations and pharmacology, reached through an action space of nine query actions, every answer bounded by the date and the region the episode opened with."/>
 <link rel="icon" type="image/png" href="assets/logo-pvatlas.png"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
@@ -84,9 +84,9 @@
     </div>
     <nav class="flex flex-wrap gap-1" id="tabs">
       <button class="tab-btn active" data-tab="overview">Overview</button>
-      <button class="tab-btn" data-tab="records">Records</button>
-      <button class="tab-btn" data-tab="actions">Actions &amp; rules</button>
-      <button class="tab-btn" data-tab="pipeline">Pipeline</button>
+      <button class="tab-btn" data-tab="records">Observations</button>
+      <button class="tab-btn" data-tab="actions">Actions</button>
+      <button class="tab-btn" data-tab="pipeline">Internals</button>
       <button class="tab-btn" data-tab="catalogue">Catalogue</button>
       <button class="tab-btn" data-tab="cite">Cite</button>
     </nav>
@@ -125,28 +125,28 @@
 
   <div id="statrow" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-10"></div>
 
-  <h2 class="sec-h">The four parts</h2>
+  <h2 class="sec-h">The environment, in four parts</h2>
   <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-4 mb-10">
     <div class="card flex flex-col gap-2">
-      <span class="small-caps" style="color:#4F46E5">Records</span>
+      <span class="small-caps" style="color:#4F46E5">Observation space</span>
       <h3 class="text-lg font-semibold">Six kinds of source</h3>
       <p class="text-sm leading-relaxed">Guidelines, labels, case reports, MedDRA, associations, pharmacology.</p>
-      <a class="text-sm mt-auto pt-2" href="#records">What the environment holds &rarr;</a>
+      <a class="text-sm mt-auto pt-2" href="#records">What an action can return &rarr;</a>
     </div>
     <div class="card flex flex-col gap-2">
-      <span class="small-caps" style="color:#0EA5E9">Actions</span>
+      <span class="small-caps" style="color:#0EA5E9">Action space</span>
       <h3 class="text-lg font-semibold">Nine query actions</h3>
       <p class="text-sm leading-relaxed">Two guideline, five drug-record, one case-report, one MedDRA.</p>
-      <a class="text-sm mt-auto pt-2" href="#actions">The nine actions &rarr;</a>
+      <a class="text-sm mt-auto pt-2" href="#actions">Their schemas, and one call &rarr;</a>
     </div>
     <div class="card flex flex-col gap-2" style="border-color:#E9D5FF;background:#FDFAFF">
-      <span class="small-caps" style="color:#8B5CF6">Rules of the episode</span>
+      <span class="small-caps" style="color:#8B5CF6">Bounds of the episode</span>
       <h3 class="text-lg font-semibold">Region, and date</h3>
       <p class="text-sm leading-relaxed">The region of the case plus the global bodies; nothing dated after it. Neither is the agent’s to set.</p>
-      <a class="text-sm mt-auto pt-2" href="#actions">How the two rules are applied &rarr;</a>
+      <a class="text-sm mt-auto pt-2" href="#actions">How both are applied &rarr;</a>
     </div>
     <div class="card flex flex-col gap-2">
-      <span class="small-caps" style="color:#14B8A6">Verifiers</span>
+      <span class="small-caps" style="color:#14B8A6">What an answer carries</span>
       <h3 class="text-lg font-semibold">Records, never free text</h3>
       <p class="text-sm leading-relaxed">Every answer is a record with an identifier.</p>
       <a class="text-sm mt-auto pt-2" href="#actions">What an answer carries &rarr;</a>
@@ -208,7 +208,7 @@
 <!-- ──────────────────────────── actions & rules ───────────────────────── -->
 <section id="tab-actions" class="tabpane hidden">
   <div class="pt-10 pb-6 max-w-3xl">
-    <h2 class="text-3xl font-semibold">Nine actions, every one of them dated</h2>
+    <h2 class="text-3xl font-semibold">The action space</h2>
     <p class="lede mt-3">Each action queries one source and answers with records, never free
       text.</p>
   </div>
@@ -244,8 +244,8 @@
     </div>
   </div>
 
-  <h3 class="sec-h">The action space</h3>
-  <p class="sec-sub">Nine actions. What you see below is read from
+  <h3 class="sec-h">The nine actions</h3>
+  <p class="sec-sub">What you see below is read from
     <code class="font-mono text-xs">configs/actions.yaml</code> at build time, so it is the
     schema the agent is given, not a description of it.</p>
   <div class="console mb-12">
@@ -325,7 +325,9 @@
   <h3 class="sec-h">Build time &mdash; a document enters the environment</h3>
   <p class="sec-sub">Run once over the corpus. Nothing here happens while an episode is
     running.</p>
-  <div class="steps mb-4" id="steps"></div>
+  <div class="steps" id="steps"></div>
+  <p class="caption mt-4 mb-14">Guidance given in a table is guidance: flattening it loses the
+    RUCAM grid outright. HTML tables are kept, <strong>25,665</strong> of them.</p>
 
   <h3 class="sec-h">Query time &mdash; an action is answered</h3>
   <p class="sec-sub">Run on every guideline action, between the call and the answer. Two stages,
@@ -352,22 +354,11 @@
     </div>
   </div>
 
-  <div class="grid md:grid-cols-2 gap-5">
-    <div class="card">
-      <div class="card-title">Why tables are kept</div>
-      <p class="text-sm leading-relaxed mt-2">Guidance given in a table is guidance: flattening
-        it loses the RUCAM grid outright. HTML tables are kept,
-        <strong>25,665</strong> of them.</p>
-    </div>
-    <div class="card">
-      <div class="card-title">What leaves the pipeline</div>
-      <p class="text-sm leading-relaxed mt-2">Sections, each with the identifier its citation is
-        checked against and the date the rule is applied to. That is the record an action
-        returns &mdash; see it in the
-        <button class="goact" data-goto="search_pv_guideline">search_pv_guideline</button>
-        console.</p>
-    </div>
-  </div>
+  <p class="caption mt-5">Sections leave the pipeline each carrying the identifier its citation
+    is checked against and the date the rule was applied to. That is the record an action
+    returns &mdash; see it in the
+    <button class="goact" data-goto="search_pv_guideline">search_pv_guideline</button>
+    console.</p>
 </section>
 
 <!-- ──────────────────────────────── catalogue ─────────────────────────── -->
