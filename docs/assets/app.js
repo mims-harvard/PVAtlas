@@ -558,17 +558,28 @@
      'applied at query time, not at build time.',
      [['Embedded', 'all 299,850'], ['Encoder', 'MedCPT'], ['Index', 'FAISS']]]
   ];
-  var W1 = [['Guideline description', 0.5], ['Keyword match', 0.3], ['Title match', 0.2],
-            ['Activity relevance', 0.4]];
-  var W2 = [['Cross encoder', 0.8], ['Dense (MedCPT)', 0.15], ['BM25', 0.05]];
+  /* Each weight gets the one line that says what it scores. A bare number
+     tells a reader the ranking is tuned, not what it is tuned on. */
+  var W1 = [['Guideline description', 0.5, 'the query against what the guideline covers'],
+            ['Activity relevance', 0.4, 'whether the guideline fits the assessment task'],
+            ['Keyword match', 0.3, 'literal terms the query and the guideline share'],
+            ['Title match', 0.2, 'the query against the title of the document']];
+  var W2 = [['Cross encoder', 0.8, 'MedCPT, reading query and section together'],
+            ['Dense (MedCPT)', 0.15, 'embedding similarity, through FAISS'],
+            ['BM25', 0.05, 'term overlap with the section text']];
 
+  /* Same visual language as the verifier scores, so a reader who has seen one
+     weighted list on this site can read the other without relearning it. */
   function weights(id, rows, color) {
     var max = Math.max.apply(null, rows.map(function (r) { return r[1]; }));
     $(id).innerHTML = rows.map(function (r) {
-      return '<div class="wgt"><span class="wgt-bar" style="width:' +
-        (18 + 92 * r[1] / max) + 'px;background:' + color + '"></span>' +
-        '<span class="wgt-name">' + esc(r[0]) + '</span>' +
-        '<span class="wgt-v">' + r[1].toFixed(2) + '</span></div>';
+      return '<div class="wrow">' +
+        '<div class="wrow-l"><div class="wrow-n">' + esc(r[0]) + '</div>' +
+        '<div class="wrow-d">' + esc(r[2] || '') + '</div></div>' +
+        '<div class="wrow-b"><span class="wrow-track"></span>' +
+        '<span class="wrow-fill" style="width:' + (100 * r[1] / max).toFixed(1) +
+        '%;background:' + color + '"></span></div>' +
+        '<div class="wrow-v">' + r[1].toFixed(2) + '</div></div>';
     }).join('');
   }
 
