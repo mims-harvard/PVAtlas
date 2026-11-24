@@ -201,8 +201,12 @@ def main() -> int:
             "reason": "One publisher's text is licensed; its records are "
                       "counted in the corpus and not listed here.",
         },
-        "pv_guidelines": sum(1 for r in rows if r["pv"]),
-        "clinical_guidelines": sum(1 for r in rows if not r["pv"]),
+        # Counted over the corpus, not over the catalogue, because this is the
+        # split the paper reports: 556 PV and 3,522 clinical of the 4,078. The
+        # catalogue omits one publisher, so counting `rows` here gave 550 and
+        # 3,434 and quietly disagreed with the paper by exactly that publisher.
+        "pv_guidelines": sum(1 for r in src.values() if r.get("is_pv")),
+        "clinical_guidelines": sum(1 for r in src.values() if not r.get("is_pv")),
         "by_organization": dict(by("organization").most_common()),
         # The same organizations split by whether the guideline is a
         # pharmacovigilance one, so the site can draw one stacked bar instead
