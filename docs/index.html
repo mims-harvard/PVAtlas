@@ -98,32 +98,70 @@
 
 <!-- ─────────────────────────────── overview ───────────────────────────── -->
 <section id="tab-overview" class="tabpane">
-  <div class="pt-8 md:pt-12 pb-5">
-    <h1 class="text-5xl md:text-7xl font-semibold leading-none tracking-tight">PVAtlas</h1>
-    <p class="mt-3 text-lg md:text-2xl leading-snug" style="color:var(--ink-soft)">
-      A global pharmacovigilance environment an agent can act in.
-    </p>
-    <p class="lede mt-3">
-      The records a reviewer consults, behind nine query actions &mdash; each one bound by the
-      date and the region of the case.
-    </p>
-    <div class="mt-5 flex flex-wrap gap-3">
+  <div class="pt-10 md:pt-16 pb-2">
+    <div class="flex items-end gap-3 flex-wrap">
+      <span class="wordmark">PVAtlas</span>
+      <span class="wordmark-tag">Environment</span>
+    </div>
+    <h1 class="hero-h1">A global pharmacovigilance environment an agent can act in.</h1>
+    <p class="hero-sub" id="hero-sub">&nbsp;</p>
+
+    <!-- The first thing you can do. It searches the citations this site already
+         publishes, in the browser: there is no server behind it. -->
+    <div class="hero-find">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input id="hero-q" type="search" autocomplete="off"
+             placeholder="Search the published guideline citations&hellip;"/>
+    </div>
+    <div class="hero-try">
+      <span>Try</span>
+      <button class="tryq" data-q="ICH E2A">ICH E2A</button>
+      <button class="tryq" data-q="pharmacovigilance">pharmacovigilance</button>
+      <button class="tryq" data-q="hepatotoxicity">hepatotoxicity</button>
+      <button class="tryq" data-q="immunotherapy">immunotherapy</button>
+    </div>
+
+    <div class="mt-7 flex flex-wrap gap-3">
       <a class="btn-primary" href="https://github.com/mims-harvard/PVAtlas">PVAtlas on GitHub</a>
       <a class="btn-secondary" href="https://github.com/mims-harvard/PVigil">PVigil, the agent</a>
     </div>
   </div>
 
-  <!-- One episode, drawn. The paragraph above says it; this shows it. -->
-  <div class="hero-wrap card !p-3 md:!p-5 mb-3">
-    <svg id="hero-svg" viewBox="0 0 1180 354" role="img"
-         aria-label="One episode in PVAtlas: the episode opens with a region, the United States, and a date, 4 March 2021, which fix a cutoff and a region filter; the agent takes one of nine query actions; records come back carrying a reference identifier, and a record dated after the cutoff is dropped."></svg>
+  <div class="glance">
+    <div class="small-caps glance-h">The environment at a glance</div>
+    <div id="statrow" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-x-8 gap-y-9"></div>
   </div>
-  <p class="caption mb-12">
-    <strong>One episode.</strong> Its region and its date are set when it opens, and the
-    environment holds every answer to them. Pick an action above to see what it returns.
-  </p>
 
-  <div id="statrow" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-10"></div>
+  <!-- The episode, standing still. Three steps, no timer: this is what the
+       four-panel animation was trying to say. -->
+  <div class="ep">
+    <div class="ep-step">
+      <div class="ep-n">1</div>
+      <div class="ep-b">
+        <div class="ep-t">An episode opens</div>
+        <div class="ep-d">with a region and a date &mdash; <code>US</code>,
+          <code>2021-03-04</code>. Set by the caller, once.</div>
+      </div>
+    </div>
+    <div class="ep-arrow" aria-hidden="true">&rarr;</div>
+    <div class="ep-step">
+      <div class="ep-n">2</div>
+      <div class="ep-b">
+        <div class="ep-t">The agent takes one of nine actions</div>
+        <div class="ep-d">It passes a query, never a date. It cannot widen the window.</div>
+      </div>
+    </div>
+    <div class="ep-arrow" aria-hidden="true">&rarr;</div>
+    <div class="ep-step">
+      <div class="ep-n">3</div>
+      <div class="ep-b">
+        <div class="ep-t">Records come back, bounded</div>
+        <div class="ep-d">Each carries the identifier its citation is checked against. Anything
+          dated after the cutoff never arrives.</div>
+      </div>
+    </div>
+  </div>
 
   <h2 class="sec-h">The environment, in four parts</h2>
   <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-4 mb-10">
@@ -167,6 +205,9 @@
       <div id="ch-org" style="height:330px"></div>
     </div>
     <div class="flex flex-col gap-5">
+      <div class="card"><div class="card-title">Pharmacovigilance and clinical</div>
+        <p class="text-xs text-muted mt-1">Of the 3,984 documents listed in the catalogue.</p>
+        <div id="ch-split" style="height:168px"></div></div>
       <div class="card"><div class="card-title">Year of publication</div>
         <div id="ch-year" style="height:160px"></div></div>
       <div class="card"><div class="card-title">Region each guideline applies to</div>
@@ -414,7 +455,6 @@
 </footer>
 
 <script src="assets/app.js"></script>
-<script src="assets/hero.js"></script>
 <script src="assets/schema.js"></script>
 </body>
 </html>

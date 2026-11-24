@@ -120,6 +120,13 @@
       ['Drug associations', '1,255,810', 'over 11,436 drugs and 2,103 diseases'],
       ['MedDRA codes', '91,317', 'with the chain from each term to its SOC']
     ];
+    var hs = $('#hero-sub');
+    if (hs) {
+      hs.innerHTML = fmt(S.corpus_as_measured.guidelines) + ' guidelines &middot; ' +
+        fmt(S.graph.nodes) + ' graph nodes &middot; ' +
+        S.corpus_as_measured.organizations + ' publishing organizations';
+    }
+
     $('#statrow').innerHTML = cells.map(function (c, i) {
       return '<div class="stat-card" style="--act:' + PAL[i % PAL.length] + '">' +
              '<div class="stat-rule"></div>' +
@@ -128,6 +135,39 @@
              esc(c[1]) + '">' + esc(c[1]) + '</div>' +
              '<div class="text-xs text-muted mt-1 leading-snug">' + esc(c[2]) + '</div></div>';
     }).join('');
+
+    /* The split the corpus is built on, as a ring: 550 of the 4,078 documents
+       are pharmacovigilance guidance, and the rest is clinical guidance kept
+       so an event can be weighed against the disease. */
+    var pv = S.pv_guidelines || 0, cl = S.clinical_guidelines || 0, tot = pv + cl;
+    chart('#ch-split', {
+      tooltip: { trigger: 'item', formatter: function (p0) {
+        return p0.name + '<br/>' + fmt(p0.value) + ' (' + p0.percent + '%)'; } },
+      legend: {
+        orient: 'vertical', right: 8, top: 'center', itemGap: 12, icon: 'circle',
+        textStyle: { fontFamily: 'Inter', fontSize: 12, color: '#1E293B' },
+        formatter: function (name) {
+          var v = name === 'Pharmacovigilance' ? pv : cl;
+          return name + '  ' + fmt(v) + '  ' +
+                 (tot ? ((v / tot) * 100).toFixed(1) : '0') + '%';
+        }
+      },
+      series: [{
+        type: 'pie', radius: ['58%', '82%'], center: ['30%', '50%'],
+        avoidLabelOverlap: false, label: { show: false }, labelLine: { show: false },
+        itemStyle: { borderColor: '#fff', borderWidth: 2 },
+        data: [{ value: pv, name: 'Pharmacovigilance', itemStyle: { color: '#4F46E5' } },
+               { value: cl, name: 'Clinical', itemStyle: { color: '#0EA5E9' } }]
+      }],
+      graphic: [
+        { type: 'text', left: '26%', top: '44%', style: {
+            text: fmt(tot), fontSize: 21, fontWeight: 600, fill: '#0F172A',
+            fontFamily: 'Inter', textAlign: 'center' } },
+        { type: 'text', left: '26%', top: '60%', style: {
+            text: 'listed here', fontSize: 10, fill: '#94A3B8',
+            fontFamily: 'Inter', textAlign: 'center' } }
+      ]
+    });
 
     /* One stacked bar instead of a bar and a donut: the same two numbers, in
        the place where they say something -- which organizations write
@@ -263,6 +303,27 @@
             'target takes part in.',
       when: 'nothing. One graph snapshot, with no per-record date', dated: false }
   ];
+
+  /* The front page's search is the catalogue's search, reached early. The
+     citations are already on this page; nothing is asked of a server. */
+  function findInCatalogue(q) {
+    var box = $('#c-q');
+    if (!box) return;
+    box.value = q;
+    show('catalogue');
+    if (typeof Event === 'function') box.dispatchEvent(new Event('input'));
+    setTimeout(function () { box.focus(); }, 40);
+  }
+  var hq = $('#hero-q');
+  if (hq) {
+    hq.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && this.value.trim()) findInCatalogue(this.value.trim());
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('.tryq') : null;
+    if (t) findInCatalogue(t.getAttribute('data-q'));
+  });
 
   /* An action name anywhere on the site is a link into the console. */
   document.addEventListener('click', function (e) {
