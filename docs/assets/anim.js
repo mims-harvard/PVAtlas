@@ -25,61 +25,66 @@
     return t;
   }
 
-  /* ── the hero: what the two bounds actually do ──────────────────────────
-     Five records are offered to the episode. The cutoff keeps three and
-     drops two, and what survives carries the identifier a citation is later
-     checked against. This is the whole of the environment's defining
-     behaviour in one picture. */
-  function gate() {
-    var host = document.getElementById('gate-svg');
+  /* ── the hero: PVigil learning inside PVAtlas ──────────────────────────
+     Four stations, in the order an episode happens: the policy acts, the
+     environment answers with records, the policy writes an answer whose steps
+     attach those records, the verifiers score what was attached, and the
+     reward moves the policy. Labels sit inside the loop, which is otherwise
+     empty, so nothing overlaps. Only the dashes move. */
+  function learnLoop() {
+    var host = document.getElementById('loop-svg');
     if (!host) return;
     var W = 430, H = 286;
-    /* The entrance slides rows in from the left, so the box starts left of
-       zero: otherwise the first frames are clipped at the edge. */
-    host.setAttribute('viewBox', '-18 0 ' + (W + 18) + ' ' + H);
+    host.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     host.setAttribute('role', 'img');
     host.setAttribute('aria-label',
-      'Five candidate records meet the episode cutoff of 4 March 2021. Three dated ' +
-      'before it pass and come back carrying reference identifiers G_7, L_2 and K_3. ' +
-      'Two dated after it, a 2022 label revision and a 2024 guideline, are stopped.');
+      'A loop of four stations. PVigil, the policy, takes one of nine query actions. ' +
+      'PVAtlas answers with records, each carrying a reference identifier. PVigil writes an ' +
+      'answer whose reasoning steps attach those records. The verifiers check that every ' +
+      'attached identifier was returned in this episode and score the trace. The reward ' +
+      'updates the policy.');
 
-    var ROWS = [
-      { y: 44,  kind: 'guideline',  date: '2019',    pass: true,  ref: '[G_7]' },
-      { y: 86,  kind: 'label',      date: '2020-11', pass: true,  ref: '[L_2]' },
-      { y: 128, kind: 'relation',   date: 'undated', pass: true,  ref: '[K_3]' },
-      { y: 170, kind: 'label rev.', date: '2022-08', pass: false, ref: '' },
-      { y: 212, kind: 'guideline',  date: '2024',    pass: false, ref: '' }
-    ];
-    var GATE_X = 196;
+    var NW = 124, NH = 50;
+    var LX = 14 + NW / 2, RX = W - 14 - NW / 2;   // column centres
+    var TY = 44, BY = H - 62;                      // row centres
 
-    text(0, 18, 'OFFERED', 'g-h', host);
-    text(W, 18, 'RETURNED', 'g-h', host, { 'text-anchor': 'end' });
+    // the path the episode travels, clockwise from the policy
+    var ring = 'M ' + LX + ' ' + TY + ' H ' + RX + ' V ' + BY + ' H ' + LX + ' Z';
+    el('path', { d: ring, class: 'lp-ring' }, host);
+    el('path', { d: ring, class: 'lp-flow' }, host);
 
-    // the cutoff itself
-    el('line', { x1: GATE_X, y1: 28, x2: GATE_X, y2: H - 42, class: 'g-gate' }, host);
-    text(GATE_X, H - 26, 'as_of_date  2021-03-04', 'g-cut', host, { 'text-anchor': 'middle' });
-
-    ROWS.forEach(function (r, i) {
-      var g = el('g', { class: 'g-row' + (r.pass ? '' : ' g-blocked'),
-                        style: 'animation-delay:' + (i * 0.42) + 's' }, host);
-      // the record as offered
-      el('rect', { x: 0, y: r.y - 13, width: 150, height: 26, rx: 6, class: 'g-chip' }, g);
-      text(10, r.y + 4, r.kind, 'g-kind', g);
-      text(140, r.y + 4, r.date, 'g-date', g, { 'text-anchor': 'end' });
-
-      if (r.pass) {
-        el('path', { d: 'M152,' + r.y + ' H' + (GATE_X - 4), class: 'g-wire' }, g);
-        el('path', { d: 'M' + (GATE_X + 4) + ',' + r.y + ' H' + (W - 74), class: 'g-wire' }, g);
-        text(W, r.y + 4, r.ref, 'g-ref', g, { 'text-anchor': 'end' });
-      } else {
-        el('path', { d: 'M152,' + r.y + ' H' + (GATE_X - 4), class: 'g-wire g-wire-dead' }, g);
-        var cx = GATE_X + 16;
-        el('circle', { cx: cx, cy: r.y, r: 8, class: 'g-stop' }, g);
-        el('path', { d: 'M' + (cx - 3.4) + ',' + (r.y - 3.4) + ' l6.8,6.8 M' + (cx + 3.4) +
-                        ',' + (r.y - 3.4) + ' l-6.8,6.8', class: 'g-x' }, g);
-        text(cx + 16, r.y + 4, 'after the cutoff', 'g-no', g);
-      }
+    [[LX, TY, 'PVigil', 'the policy', 'lp-agent'],
+     [RX, TY, 'PVAtlas', 'nine query actions', 'lp-env'],
+     [RX, BY, 'Answer', 'steps, with records attached', 'lp-ans'],
+     [LX, BY, 'Verifiers', 'g_valid \u00b7 eight scores', 'lp-ver']
+    ].forEach(function (n) {
+      var g = el('g', { class: 'lp-node ' + n[4] }, host);
+      el('rect', { x: n[0] - NW / 2, y: n[1] - NH / 2, width: NW, height: NH, rx: 10,
+                   class: 'lp-box' }, g);
+      text(n[0], n[1] - 3, n[2], 'lp-t', g, { 'text-anchor': 'middle' });
+      text(n[0], n[1] + 12, n[3], 'lp-s', g, { 'text-anchor': 'middle' });
     });
+
+    // every label sits inside the rectangle, where nothing else is drawn
+    var MX = (LX + RX) / 2, MY = (TY + BY) / 2;
+    text(MX, TY + 18, 'acts \u2014 one of nine', 'lp-edge', host, { 'text-anchor': 'middle' });
+    text(MX, TY + 31, 'under the conditions of practice', 'lp-edge', host,
+         { 'text-anchor': 'middle' });
+    text(RX - NW / 2 - 10, MY + 12, 'records come back', 'lp-edge', host,
+         { 'text-anchor': 'end' });
+    text(RX - NW / 2 - 10, MY + 26, '[G_7]  [L_2]', 'lp-ref', host, { 'text-anchor': 'end' });
+    text(MX, BY - 14, 'scores what the answer attached', 'lp-edge', host,
+         { 'text-anchor': 'middle' });
+    text(LX + NW / 2 + 10, MY - 26, 'feedback on each', 'lp-edge', host);
+    text(LX + NW / 2 + 10, MY - 12, 'reasoning step', 'lp-edge', host);
+
+    // direction, so the loop is not ambiguous
+    [[MX + 26, TY, 0], [RX, MY + 22, 90], [MX - 26, BY, 180], [LX, MY - 22, 270]]
+      .forEach(function (a) {
+        el('path', { d: 'M -5 -4 L 4 0 L -5 4 Z', class: 'lp-arrow',
+                     transform: 'translate(' + a[0] + ',' + a[1] + ') rotate(' + a[2] + ')' },
+           host);
+      });
   }
 
   /* ── the verifier: how a reasoning trace is checked ─────────────────────
@@ -151,11 +156,83 @@
       }
     });
 
-    text(LX, H - 14,
+    // what the first check produces
+    var gy = H - 42;
+    el('rect', { x: RX, y: gy - 20, width: RW, height: 34, rx: 8, class: 'v-gate' }, host);
+    text(RX + 16, gy + 2, 'g_valid  =  2 / 3', 'v-gval', host);
+    text(RX + RW - 14, gy + 2, 'attached identifiers that were returned', 'v-gsub', host,
+         { 'text-anchor': 'end' });
+    text(LX, H - 8,
          'An identifier is built from the record’s own source keys, not a per-call counter, ' +
          'so a citation can only name what this episode actually returned.', 'v-foot', host);
   }
 
-  gate();
-  verifier();
+  /* ── the second and third checks ────────────────────────────────────────
+     Eight scores, each in [0,1], whose names and weights are the paper's.
+     Five ask whether the attached records support the reasoning steps, two
+     ask how much of the trace leads to the answer, and the eighth looks at
+     the queries themselves. Their weighted mean is P. */
+  function scores() {
+    var host = document.getElementById('sc-svg');
+    if (!host) return;
+    var W = 960, H = 360;
+    host.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    host.setAttribute('role', 'img');
+    host.setAttribute('aria-label',
+      'The second check scores whether the attached records support the reasoning steps, ' +
+      'with five scores: coherence at weight 0.6, record use 0.6, record relevance 0.5, ' +
+      'attachment breadth 0.25 and source diversity 0.1. The third check scores how much of ' +
+      'the reasoning trace leads to the answer, with step support at 0.8 and process order ' +
+      'at 1.0, and an eighth score, query quality at 0.2, checks the queries. The weighted ' +
+      'mean of the eight scores is P, which is scaled by the correctness gate 0.3 plus 0.7 ' +
+      'times s_correct.');
+
+    var GROUPS = [
+      { x: 20, w: 440, head: 'CHECK 2', q: 'Does the record support its step?',
+        rows: [['Coherence', 0.6, 'step matches its attached records'],
+               ['Record use', 0.6, 'attaches the useful records it got back'],
+               ['Record relevance', 0.5, 'returned records bear on the task'],
+               ['Attachment breadth', 0.25, 'not the same record on every step'],
+               ['Source diversity', 0.1, 'more than one kind of source']] },
+      { x: 500, w: 440, head: 'CHECK 3', q: 'Does the trace lead to the answer?',
+        rows: [['Step support', 0.8, 'each step supports the final answer'],
+               ['Process order', 1.0, 'query, then reason, then answer'],
+               ['Query quality', 0.2, 'queries are specific and well formed']] }
+    ];
+    var MAXW = 1.0, BAR = 128;
+
+    GROUPS.forEach(function (g, gi) {
+      text(g.x, 20, g.head, 'v-h', host);
+      text(g.x, 42, g.q, 'sc-q', host);
+      g.rows.forEach(function (r, i) {
+        var y = 76 + i * 44;
+        var row = el('g', { class: 'sc-row', style: 'animation-delay:' +
+                            (0.12 * (i + gi * 5)) + 's' }, host);
+        text(g.x, y, r[0], 'sc-n', row);
+        text(g.x, y + 15, r[2], 'sc-d', row);
+        var bx = g.x + g.w - BAR - 44;
+        el('rect', { x: bx, y: y - 9, width: BAR, height: 8, rx: 4, class: 'sc-track' }, row);
+        el('rect', { x: bx, y: y - 9, width: BAR * (r[1] / MAXW), height: 8, rx: 4,
+                     class: 'sc-fill sc-fill-' + gi }, row);
+        text(g.x + g.w, y - 1, r[1].toFixed(2), 'sc-w', row, { 'text-anchor': 'end' });
+      });
+    });
+
+    // what the eight become
+    var by = 300;
+    el('line', { x1: 20, y1: by - 22, x2: W - 20, y2: by - 22, class: 'sc-rule' }, host);
+    text(20, by, 'P  =  the weighted mean of the eight scores', 'sc-sum', host);
+    text(20, by + 20, 'P is scaled by the correctness gate  g_correct = 0.3 + 0.7 \u00b7 s_correct, ' +
+         'so a wrong answer still earns something for well supported steps \u2014 but always ' +
+         'less than a correct one.', 'sc-note', host);
+  }
+
+  /* One figure throwing must not take the others down with it: these run in
+     sequence, and an undefined call here once blanked both figures that came
+     after it while the page looked otherwise healthy. */
+  [learnLoop, verifier, scores].forEach(function (draw) {
+    try { draw(); } catch (e) {
+      if (window.console) console.error('figure failed to draw:', e);
+    }
+  });
 })();

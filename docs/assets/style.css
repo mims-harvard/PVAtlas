@@ -697,7 +697,41 @@ details.more > summary:hover {
   border-bottom: 1px solid var(--hairline);
   margin-bottom: 0.7rem;
 }
-#gate-svg { width: 100%; height: auto; display: block; }
+#loop-svg { width: 100%; height: auto; display: block; }
+.cutoff-wrap { overflow-x: auto; }
+#cutoff-svg { width: 100%; max-width: 520px; height: auto; display: block; margin: 0.6rem auto 0; }
+
+/* The learning loop. The ring is drawn once and still; a second copy of the
+   same path carries the dashes, so the motion is traffic on the loop rather
+   than the loop appearing and disappearing. */
+.lp-ring { fill: none; stroke: var(--hairline); stroke-width: 1.6; }
+.lp-flow {
+  fill: none;
+  stroke: #4F46E5;
+  stroke-width: 1.6;
+  stroke-dasharray: 7 13;
+  opacity: 0.75;
+  animation: flow-ring 2.4s linear infinite;
+}
+@keyframes flow-ring { to { stroke-dashoffset: -40; } }
+.lp-box { fill: #fff; stroke: var(--hairline); }
+.lp-agent .lp-box { stroke: #4F46E5; stroke-width: 1.6; }
+.lp-env   .lp-box { stroke: #0EA5E9; stroke-width: 1.6; }
+.lp-ver   .lp-box { stroke: #14B8A6; stroke-width: 1.6; }
+.lp-t { font-size: 12.5px; font-weight: 650; fill: #0F172A; font-family: 'Inter', sans-serif; }
+.lp-s { font-size: 9.5px; fill: #64748B; font-family: 'Inter', sans-serif; }
+.lp-agent .lp-t { fill: #4F46E5; }
+.lp-env   .lp-t { fill: #0284C7; }
+.lp-ver   .lp-t { fill: #0D9488; }
+.lp-edge { font-size: 9px; fill: #64748B; font-family: 'Inter', sans-serif; }
+.lp-ref  { font-size: 9px; fill: #4F46E5; font-family: 'IBM Plex Mono', monospace; }
+.lp-mid { font-size: 11px; font-weight: 600; fill: #334155; font-family: 'Inter', sans-serif; }
+.lp-midsub { font-size: 9px; fill: #94A3B8; font-family: 'Inter', sans-serif; }
+.lp-ans .lp-box { stroke: #8B5CF6; stroke-width: 1.6; }
+.lp-ans .lp-t { fill: #7C3AED; }
+.lp-arrow { fill: #4F46E5; }
+
+@media (prefers-reduced-motion: reduce) { .lp-flow { animation: none; } }
 .hf-foot { font-size: 0.74rem; line-height: 1.5; color: var(--muted); margin-top: 0.7rem; }
 
 .g-h { font-size: 8.5px; font-weight: 700; letter-spacing: 0.1em; fill: #94A3B8;
@@ -741,6 +775,29 @@ details.more > summary:hover {
 .v-q { font-size: 14px; font-weight: 700; fill: #F59E0B; font-family: 'Inter', sans-serif; }
 .v-foot { font-size: 10px; fill: #94A3B8; font-family: 'Inter', sans-serif; }
 .v-bad .v-claimbox { fill: #FFFBEB; stroke: #FDE68A; }
+.v-gate { fill: #EEF2FF; stroke: #C7D2FE; }
+.v-gval { font-size: 12.5px; font-weight: 700; fill: #4338CA;
+          font-family: 'IBM Plex Mono', monospace; }
+.v-gsub { font-size: 10px; fill: #6366F1; font-family: 'Inter', sans-serif; }
+
+/* The eight weighted scores of checks two and three. */
+#sc-svg { width: 100%; min-width: 760px; height: auto; display: block; }
+.sc-q { font-size: 12.5px; font-weight: 600; fill: #0F172A; font-family: 'Inter', sans-serif; }
+.sc-n { font-size: 11.5px; font-weight: 600; fill: #1E293B; font-family: 'Inter', sans-serif; }
+.sc-d { font-size: 9.5px; fill: #94A3B8; font-family: 'Inter', sans-serif; }
+.sc-track { fill: #F1F5F9; }
+.sc-fill-0 { fill: #4F46E5; }
+.sc-fill-1 { fill: #0EA5E9; }
+.sc-w { font-size: 11px; fill: #475569; font-family: 'IBM Plex Mono', monospace;
+        font-weight: 600; }
+.sc-rule { stroke: var(--hairline); stroke-width: 1; }
+.sc-sum { font-size: 12.5px; font-weight: 600; fill: #0F172A; font-family: 'Inter', sans-serif; }
+.sc-note { font-size: 10.5px; fill: #64748B; font-family: 'Inter', sans-serif; }
+/* The bar grows from its left edge; the row never leaves the page. */
+.sc-fill { transform-box: fill-box; transform-origin: left center;
+           animation: grow 0.7s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes grow { from { transform: scaleX(0.04); } to { transform: scaleX(1); } }
+.sc-row { animation: arrive-y 0.5s ease-out both; }
 
 /* The motion, in two parts.
    The entrance runs ONCE and settles: a looping fade means some fraction of
@@ -774,7 +831,8 @@ details.more > summary:hover {
 .g-stop, .g-x { animation: breathe 2.4s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .g-row, .v-claim, .g-wire, .g-wire-dead, .v-link, .v-link-dead, .g-stop, .g-x {
+  .g-row, .v-claim, .g-wire, .g-wire-dead, .v-link, .v-link-dead, .g-stop, .g-x,
+  .sc-row, .sc-fill {
     animation: none;
     opacity: 1;
     transform: none;

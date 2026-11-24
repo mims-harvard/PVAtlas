@@ -144,10 +144,11 @@
    <!-- The cutoff doing its work. A call and its answer said what the wire
         looks like; this says why the wire is shaped that way. -->
    <aside class="hero-fig">
-     <div class="hf-h">The episode’s bounds, applied</div>
-     <svg id="gate-svg"></svg>
-     <div class="hf-foot">The environment applies the cutoff, not the agent. What survives
-       carries the identifier its citation is checked against.</div>
+     <div class="hf-h">PVigil, learning in the environment</div>
+     <svg id="loop-svg"></svg>
+     <div class="hf-foot">PVigil learned verifiable reasoning by acting under the conditions
+       of practice &mdash; a date and a region it does not control &mdash; and by receiving
+       feedback on each reasoning step, not only on the final answer.</div>
    </aside>
   </div>
 
@@ -233,9 +234,11 @@
         <div id="ch-split" style="height:168px"></div></div>
       <div class="card"><div class="card-title">Year of publication</div>
         <div id="ch-year" style="height:160px"></div></div>
-      <div class="card"><div class="card-title">Region each guideline applies to</div>
-        <div id="regchips" class="flex flex-wrap gap-1.5 mt-2"></div></div>
     </div>
+  </div>
+  <div class="card mt-5">
+    <div class="card-title">Region each guideline applies to</div>
+    <div id="regchips" class="flex flex-wrap gap-1.5 mt-2"></div>
   </div>
 </section>
 
@@ -328,7 +331,7 @@
   <h3 class="text-2xl font-semibold mb-3">The date rule</h3>
   <p class="lede mb-4">A reviewer assessing a case in March 2021 could not read a label revised
     in 2023, and neither can the agent.</p>
-  <div class="card mb-6 flex justify-center" id="timeline"></div>
+  <div class="card mb-5 flex justify-center" id="timeline"></div>
   <p class="lede mb-3">The sources do not share a date field, so every answer says which one the
     rule landed on:</p>
   <div class="card !p-0 overflow-hidden mb-4"><table class="w-full text-sm" id="datetable"></table></div>
@@ -382,13 +385,22 @@
 <section id="tab-verifier" class="tabpane hidden">
   <div class="pt-10 pb-6 max-w-3xl">
     <h2 class="text-3xl font-semibold">How a reasoning trace is checked</h2>
-    <p class="lede mt-3">An answer in this environment is not prose to be graded for
-      plausibility. Every statement names a record, and a record either came back in this
-      episode or it did not.</p>
+    <p class="lede mt-3">An answer here is not prose graded for plausibility. The verifiers
+      make three checks: whether each attached record was <strong>returned</strong> in this
+      episode, whether that record <strong>supports its step</strong>, and how much of the
+      reasoning trace <strong>leads to the answer</strong>.</p>
   </div>
 
   <div class="card !p-3 md:!p-5 mb-5">
+    <div class="card-title !mb-1">Check 1 &mdash; was each attached record returned in this
+      episode?</div>
     <div class="ver-wrap"><svg id="ver-svg"></svg></div>
+  </div>
+
+  <div class="card !p-3 md:!p-5 mb-5">
+    <div class="card-title !mb-1">Checks 2 and 3 &mdash; does the record support its step, and
+      does the trace lead to the answer?</div>
+    <div class="ver-wrap"><svg id="sc-svg"></svg></div>
   </div>
 
   <div class="grid md:grid-cols-3 gap-5 mb-12">
