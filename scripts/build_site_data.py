@@ -96,6 +96,57 @@ def check(rows: list, measured: dict) -> None:
     assert measured["guidelines"] >= len(rows), "catalog larger than the corpus"
 
 
+# The agent's own description of an action is written in labelled blocks --
+# WHEN TO USE, COVERS, DO NOT USE FOR, COMPLEMENTARY ROLE, DATE RULE, OUTPUT.
+# Splitting on those labels lets the page show them as fields instead of one
+# wall of text, without rewriting a word of what the agent is given.
+_LABELS = ("WHEN TO USE", "COVERS", "DO NOT USE FOR", "COMPLEMENTARY ROLE",
+           "DATE RULE", "OUTPUT")
+
+
+def split_description(text: str) -> dict:
+    """{lead, blocks: [[label, body], ...]} -- nothing added, nothing dropped."""
+    lines = (text or "").strip().splitlines()
+    lead, blocks, cur = [], [], None
+    for ln in lines:
+        hit = next((L for L in _LABELS if ln.strip().upper().startswith(L + ":")), None)
+        if hit:
+            cur = [hit, ln.strip()[len(hit) + 1:].strip()]
+            blocks.append(cur)
+        elif cur is not None:
+            cur[1] = (cur[1] + " " + ln.strip()).strip()
+        else:
+            lead.append(ln.strip())
+    return {"lead": " ".join(x for x in lead if x).strip(),
+            "blocks": [[a, b] for a, b in blocks if b]}
+
+
+def action_space(cfg: pathlib.Path) -> list:
+    """The nine actions, as the schema the agent receives."""
+    import yaml
+    doc = yaml.safe_load(cfg.read_text())
+    out = []
+    for entry in doc.get("tools", []):
+        fn = ((entry.get("tool_schema") or {}).get("function") or {})
+        if not fn.get("name"):
+            continue
+        params = fn.get("parameters") or {}
+        required = set(params.get("required") or [])
+        out.append({
+            "name": fn["name"],
+            "description": split_description(fn.get("description", "")),
+            "params": [
+                {"name": k,
+                 "type": v.get("type", ""),
+                 "enum": v.get("enum") or [],
+                 "required": k in required,
+                 "description": v.get("description", "")}
+                for k, v in (params.get("properties") or {}).items()
+            ],
+        })
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -103,6 +154,9 @@ def main() -> int:
                     help="the private guideline record file")
     ap.add_argument("--graph_counts", required=True, type=pathlib.Path,
                     help="node- and relation-type counts of the graph")
+    ap.add_argument("--actions", type=pathlib.Path,
+                    default=pathlib.Path(__file__).resolve().parents[1] / "configs" / "actions.yaml",
+                    help="the action schemas the agent is given")
     ap.add_argument("--out", required=True, type=pathlib.Path,
                     help="directory to write (docs/data of the site)")
     a = ap.parse_args()
@@ -169,6 +223,9 @@ def main() -> int:
     }
 
     a.out.mkdir(parents=True, exist_ok=True)
+    acts = action_space(a.actions)
+    (a.out / "actions.json").write_text(
+        json.dumps(acts, ensure_ascii=False, indent=1))
     (a.out / "catalog.json").write_text(
         json.dumps(rows, ensure_ascii=False, separators=(",", ":")))
     (a.out / "stats.json").write_text(
@@ -181,6 +238,7 @@ def main() -> int:
           f"{measured['organizations']} organizations (counted, not listed)")
     print(f"graph     {stats['graph']['nodes']:,} nodes, {stats['graph']['edges']:,} edges, "
           f"{len(stats['graph']['node_types'])} node types")
+    print(f"actions   {len(acts)} query actions, from {a.actions}")
     print(f"written   {a.out} ({size/1024:.0f} KB)")
     print("no section outline, no description, no graph sample, no logo")
     return 0

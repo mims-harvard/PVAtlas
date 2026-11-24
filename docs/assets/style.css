@@ -42,9 +42,10 @@
 }
 
 body {
+  /* One wash, centred under the masthead. The second one sat in the top right
+     corner, where it read as a stain rather than as a background. */
   background:
-    radial-gradient(ellipse 80% 50% at 50% -10%, #EEF2FF 0%, transparent 60%),
-    radial-gradient(ellipse 60% 40% at 100% 10%, #F3E8FF 0%, transparent 50%),
+    radial-gradient(ellipse 90% 40% at 50% -8%, #F1F5FF 0%, transparent 65%),
     var(--bg);
   background-attachment: fixed;
   color: var(--text);
@@ -182,6 +183,173 @@ details.more > summary:hover {
 .rec-more { margin-top: -0.1rem; }
 .rec-more > summary { font-size: 0.78rem; }
 
+/* ---------- The interface, and the console ----------
+   A terminal is the wrong metaphor for a site, but a payload is not: these
+   blocks hold real JSON, set on a tinted ground so they read as machine text
+   rather than as prose. */
+.wire-pre {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  background: var(--bg-soft);
+  border: 1px solid var(--hairline);
+  border-radius: 0.6rem;
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  white-space: pre;
+  margin: 0;
+}
+.wire {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.wire-col { min-width: 0; }
+.wire-h {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--subtle);
+  margin-bottom: 0.5rem;
+}
+.wire-n {
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--muted);
+  margin-top: 0.6rem;
+  max-width: 46ch;
+}
+.wire-arrow { color: var(--fade, #CBD5E1); font-size: 1.2rem; padding-top: 2.4rem; }
+@media (max-width: 860px) {
+  .wire { grid-template-columns: minmax(0, 1fr); }
+  .wire-arrow { display: none; }
+}
+
+/* The console: the action space on the left, one action open on the right. */
+.console {
+  display: grid;
+  grid-template-columns: minmax(0, 304px) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+@media (max-width: 900px) { .console { grid-template-columns: minmax(0, 1fr); } }
+
+.act-rail { position: sticky; top: 5.5rem; }
+@media (max-width: 900px) { .act-rail { position: static; } }
+.act-pick {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.42rem 0.6rem;
+  border-radius: 0.5rem;
+  border: 1px solid transparent;
+  background: none;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+.act-pick code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+/* The rail's pill only has to separate dated from undated; the detail panel
+   carries the sentence. Keep it quiet so the names lead. */
+.act-pick .act-when {
+  font-size: 0.6rem;
+  padding: 0.1rem 0.36rem;
+  letter-spacing: 0.03em;
+}
+.act-pick:hover { background: var(--bg-soft); }
+.act-pick.on {
+  background: var(--bg-soft);
+  border-color: var(--hairline);
+  box-shadow: inset 2px 0 0 var(--act);
+}
+.act-pick.on code { color: var(--act); font-weight: 600; }
+
+.act-detail {
+  border: 1px solid var(--hairline);
+  border-radius: 0.9rem;
+  background: #fff;
+  padding: 1.3rem 1.4rem;
+  min-width: 0;
+}
+.d-head .act-badge { margin-left: auto; }
+.d-head .act-when { margin-left: 0; }
+.d-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--hairline);
+}
+.d-name {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--act, var(--ink));
+}
+.d-lead { font-size: 0.9rem; line-height: 1.6; margin-top: 0.8rem; max-width: 64ch; }
+.d-sec {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--subtle);
+  margin: 1.3rem 0 0.5rem;
+}
+.params { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 0.1rem 1rem; }
+.p-k { padding: 0.45rem 0; }
+.p-k code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.p-v { padding: 0.45rem 0; min-width: 0; }
+.p-t {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.p-e {
+  display: inline-block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.66rem;
+  color: var(--muted);
+  background: var(--bg-dim);
+  border-radius: 4px;
+  padding: 0.06rem 0.34rem;
+  margin-left: 0.3rem;
+}
+.p-d { font-size: 0.78rem; line-height: 1.5; color: var(--muted); margin-top: 0.15rem; }
+.d-note { font-size: 0.74rem; color: var(--subtle); margin-top: 0.7rem; }
+.d-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 0 1.1rem;
+}
+.d-blocks { margin-top: 0.9rem; display: grid; gap: 0.7rem; }
+.d-b { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 0.8rem; }
+@media (max-width: 700px) { .d-b { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; } }
+.d-b-k {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--subtle);
+  padding-top: 0.12rem;
+}
+.d-b-v { font-size: 0.8rem; line-height: 1.55; color: var(--ink-soft); }
+
 /* ---------- Header ---------- */
 header {
   background: rgba(255, 255, 255, 0.75);
@@ -250,7 +418,7 @@ header {
   border-radius: 2px;
 }
 
-/* ---------- Stat cards: bold numbers with gradient ---------- */
+/* ---------- Stat cards ---------- */
 .stat-card {
   background: transparent;
   border: none;
@@ -258,6 +426,16 @@ header {
   position: relative;
   transition: none;
 }
+/* The hue moves off the numeral and onto a rule above it: the family stays
+   readable, and the six figures read as one set. */
+.stat-rule {
+  height: 2px;
+  width: 1.6rem;
+  border-radius: 2px;
+  background: var(--act, var(--ink));
+  margin-bottom: 0.6rem;
+}
+.stat-card .stat-n { color: var(--ink); letter-spacing: -0.02em; }
 .stat-card .label {
   font-family: 'Inter', sans-serif;
   font-size: 0.78rem;

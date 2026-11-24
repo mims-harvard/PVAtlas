@@ -82,7 +82,7 @@
     txt(p.x + 14, PT + 20, title, 'h-t h-t-panel', g, { fill: colour });
     return g;
   }
-  panel(P1, 'THE CASE', VIO);
+  panel(P1, 'THE EPISODE', VIO);
   panel(P2, 'RULES OF THE EPISODE', VIO);
   panel(P3, 'NINE QUERY ACTIONS', '#64748B');
   var p4g = panel(P4, 'WHAT COMES BACK', '#64748B');
@@ -94,14 +94,14 @@
                 d: 'M' + (seg[0] + 3) + ',' + RAIL + ' H' + (seg[1] - 9) });
   });
 
-  /* ── panel 1: the case ───────────────────────────────────────────── */
-  txt(P1.x + 14, PT + 56, 'Case safety report', 'h-t h-t-head');
-  txt(P1.x + 14, PT + 80, 'United States', 'h-t h-t-body');
-  txt(P1.x + 14, PT + 100, '4 March 2021', 'h-t h-t-body');
-  txt(P1.x + 14, PT + 130, 'one suspect drug', 'h-t h-t-dim');
-  txt(P1.x + 14, PT + 148, 'one reaction', 'h-t h-t-dim');
-  txt(P1.x + 14, PT + 188, 'the cutoff and the region', 'h-t h-t-foot');
-  txt(P1.x + 14, PT + 202, 'come from here', 'h-t h-t-foot');
+  /* ── panel 1: the episode is opened ──────────────────────────────── */
+  txt(P1.x + 14, PT + 56, 'An episode opens', 'h-t h-t-head');
+  txt(P1.x + 14, PT + 80, 'region  United States', 'h-t h-t-body');
+  txt(P1.x + 14, PT + 100, 'date    4 March 2021', 'h-t h-t-body');
+  txt(P1.x + 14, PT + 130, 'two values, set once', 'h-t h-t-dim');
+  txt(P1.x + 14, PT + 148, 'by the caller', 'h-t h-t-dim');
+  txt(P1.x + 14, PT + 188, 'every answer below', 'h-t h-t-foot');
+  txt(P1.x + 14, PT + 202, 'is bounded by them', 'h-t h-t-foot');
 
   /* ── panel 2: the two rules ──────────────────────────────────────── */
   var gates = [[PT + 50, 'date ≤ 2021-03-04'], [PT + 98, 'region US + global']]

@@ -116,11 +116,11 @@
   <!-- One episode, drawn. The paragraph above says it; this shows it. -->
   <div class="hero-wrap card !p-3 md:!p-5 mb-3">
     <svg id="hero-svg" viewBox="0 0 1180 354" role="img"
-         aria-label="One episode in PVAtlas: a case safety report from the United States dated 4 March 2021 fixes a date cutoff and a region; the agent takes one of nine query actions; records come back carrying a reference identifier, and a record dated after the case is dropped."></svg>
+         aria-label="One episode in PVAtlas: the episode opens with a region, the United States, and a date, 4 March 2021, which fix a cutoff and a region filter; the agent takes one of nine query actions; records come back carrying a reference identifier, and a record dated after the cutoff is dropped."></svg>
   </div>
   <p class="caption mb-12">
-    <strong>One episode.</strong> The case fixes the cutoff and the region. Pick an action above
-    to see what it returns.
+    <strong>One episode.</strong> Its region and its date are set when it opens, and the
+    environment holds every answer to them. Pick an action above to see what it returns.
   </p>
 
   <div id="statrow" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-10"></div>
@@ -209,46 +209,55 @@
   <div class="pt-10 pb-6 max-w-3xl">
     <h2 class="text-3xl font-semibold">Nine actions, every one of them dated</h2>
     <p class="lede mt-3">Each action queries one source and answers with records, never free
-      text. Their schemas are <code class="font-mono text-sm">configs/actions.yaml</code>, the same
-      file the agent is given.</p>
+      text.</p>
   </div>
 
-  <div class="card mb-8" style="border-color:#E9D5FF;background:#FDFAFF">
-    <div class="card-title">The rule that applies to all nine</div>
-    <p class="text-sm leading-relaxed mt-2">The environment applies it, not the agent: no action
-      takes a date, and none can widen the window. Every answer reports the cutoff, the field it
-      landed on and whether it filtered anything &mdash;
-      <code class="font-mono text-xs">as_of_date</code>,
-      <code class="font-mono text-xs">date_basis</code>,
-      <code class="font-mono text-xs">date_gated</code>.</p>
+  <h3 class="sec-h">The interface</h3>
+  <p class="sec-sub">One turn of an episode, as it goes over the wire. The environment answers
+    every action in the same envelope.</p>
+  <div class="wire mb-12">
+    <div class="wire-col">
+      <div class="wire-h">The agent emits</div>
+      <pre class="wire-pre">&lt;tool_call&gt;
+{"name": "search_pv_guideline",
+ "arguments": {"query": "ICH E2A seriousness criteria",
+               "region": "US"}}
+&lt;/tool_call&gt;</pre>
+      <p class="wire-n">No date anywhere in the call. The agent cannot pass one, and cannot
+        widen the window.</p>
+    </div>
+    <div class="wire-arrow" aria-hidden="true">&rarr;</div>
+    <div class="wire-col">
+      <div class="wire-h">The environment answers</div>
+      <pre class="wire-pre">&lt;tool_response&gt;
+{"success": true,
+ "sections": [{"ref_id": "[G_7]", …}],
+ "as_of_date": "20210304",
+ "date_basis": "publication year of the guideline",
+ "date_gated": true,
+ "num_dropped_after_cutoff": 2,
+ "num_undated": 1}
+&lt;/tool_response&gt;</pre>
+      <p class="wire-n">The last four fields are the episode’s bounds, reported back on every
+        answer. An undated guideline is kept and counted, not dropped in silence.</p>
+    </div>
   </div>
 
-  <div id="action-grid" class="mb-12"></div>
+  <h3 class="sec-h">The action space</h3>
+  <p class="sec-sub">Nine actions. What you see below is read from
+    <code class="font-mono text-xs">configs/actions.yaml</code> at build time, so it is the
+    schema the agent is given, not a description of it.</p>
+  <div class="console mb-12">
+    <div id="act-rail" class="act-rail"></div>
+    <div id="act-detail" class="act-detail"></div>
+  </div>
 
-  <div class="grid lg:grid-cols-2 gap-5 mb-12">
-    <div>
-      <h3 class="text-xl font-semibold mb-3">What an answer carries</h3>
-      <pre class="card font-mono text-xs leading-relaxed whitespace-pre-wrap">{
-  "success": true,
-  "sections": [ … ],
-  "as_of_date": "20210304",
-  "date_basis": "publication year of the guideline",
-  "date_gated": true,
-  "num_dropped_after_cutoff": 2,
-  "num_undated": 1
-}</pre>
-      <p class="text-sm text-muted mt-3 leading-relaxed">An undated guideline is kept and
-        counted, not dropped in silence: the oldest and most cited standards are among them.</p>
-    </div>
-    <div>
-      <h3 class="text-xl font-semibold mb-3">Identifiers the reward can check</h3>
-      <div class="card">
-        <p class="text-sm leading-relaxed">An identifier is built from the record’s own source
-          keys, not a running counter, so the same source keeps it in every turn and one that no
-          query returned points at nothing.</p>
-        <div id="refids" class="mt-4 grid grid-cols-2 gap-2"></div>
-      </div>
-    </div>
+  <div class="card mb-12">
+    <div class="card-title">Identifiers the reward can check</div>
+    <p class="text-sm leading-relaxed mt-2">An identifier is built from the record’s own source
+      keys, not a running counter, so the same source keeps it in every turn and one that no
+      query returned points at nothing.</p>
+    <div id="refids" class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-2"></div>
   </div>
 
   <h3 class="text-2xl font-semibold mb-3">The date rule</h3>

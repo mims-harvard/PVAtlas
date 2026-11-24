@@ -121,9 +121,11 @@
       ['MedDRA codes', '91,317', 'with the chain from each term to its SOC']
     ];
     $('#statrow').innerHTML = cells.map(function (c, i) {
-      return '<div class="stat-card"><div class="small-caps">' + esc(c[0]) + '</div>' +
-             '<div class="stat-n text-2xl md:text-3xl font-semibold mt-1" style="color:' +
-             PAL[i % PAL.length] + '" data-v="' + esc(c[1]) + '">' + esc(c[1]) + '</div>' +
+      return '<div class="stat-card" style="--act:' + PAL[i % PAL.length] + '">' +
+             '<div class="stat-rule"></div>' +
+             '<div class="small-caps">' + esc(c[0]) + '</div>' +
+             '<div class="stat-n text-2xl md:text-3xl font-semibold mt-1" data-v="' +
+             esc(c[1]) + '">' + esc(c[1]) + '</div>' +
              '<div class="text-xs text-muted mt-1 leading-snug">' + esc(c[2]) + '</div></div>';
     }).join('');
 
@@ -319,6 +321,89 @@
     ['The drug safety and pharmacology graph', 'nothing: one fixed snapshot', 1]
   ];
 
+  /* data/actions.json, keyed by name. Written by scripts/build_site_data.py
+     out of configs/actions.yaml, so the page cannot drift from the schema the
+     agent is handed. */
+  var SCHEMA = {};
+
+  function kv(k, v) {
+    return '<div class="p-k"><code>' + esc(k) + '</code></div><div class="p-v">' + v + '</div>';
+  }
+
+  function openAction(name) {
+    var a = null, i;
+    for (i = 0; i < ACTS.length; i++) if (ACTS[i][2] === name) a = ACTS[i];
+    if (!a) return;
+    $$('.act-pick').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-act') === name);
+    });
+    var sc = SCHEMA[name] || { params: [], description: { lead: '', blocks: [] } };
+    var args = sc.params.map(function (p0) {
+      return '  "' + p0.name + '": ' + (p0.enum.length ? '"' + p0.enum[0] + '"' : '"\u2026"');
+    }).join(',\n');
+    var ret = RETURNS[name] || RETURNS._default;
+
+    $('#act-detail').innerHTML =
+      '<div class="d-head" style="--act:' + a[1] + '">' +
+        '<code class="d-name">' + esc(name) + '</code>' +
+        '<span class="act-badge">' + esc(a[3]) + '</span>' +
+        '<span class="act-when ' + (a[6] ? 'dated' : 'undated') + '">' +
+        (a[6] ? 'dated' : 'no date field') + '</span></div>' +
+      '<p class="d-lead">' + esc(sc.description.lead || a[4]) + '</p>' +
+
+      '<div class="d-sec">Parameters</div>' +
+      '<div class="params">' + sc.params.map(function (p0) {
+        return kv(p0.name + (p0.required ? '*' : ''),
+          '<span class="p-t">' + esc(p0.type) + '</span>' +
+          (p0.enum.length ? p0.enum.map(function (e0) {
+            return '<span class="p-e">' + esc(e0) + '</span>'; }).join('') : '') +
+          '<div class="p-d">' + esc(p0.description) + '</div>');
+      }).join('') + '</div>' +
+      (sc.params.some(function (p0) { return p0.required; })
+        ? '<p class="d-note">* required. No action takes a date: the environment sets it.</p>'
+        : '') +
+
+      '<div class="d-grid">' +
+        '<div><div class="d-sec">Call</div><pre class="wire-pre">{"name": "' + esc(name) +
+          '",\n "arguments": {\n' + esc(args) + '\n }}</pre></div>' +
+        '<div><div class="d-sec">Answer</div><pre class="wire-pre">' + esc(ret) + '</pre></div>' +
+      '</div>' +
+
+      (sc.description.blocks.length
+        ? '<details class="more mt-4"><summary>What the agent is told about this action' +
+          '</summary><div class="d-blocks">' + sc.description.blocks.map(function (b) {
+            return '<div class="d-b"><div class="d-b-k">' + esc(b[0]) + '</div>' +
+                   '<div class="d-b-v">' + esc(b[1]) + '</div></div>';
+          }).join('') + '</div></details>'
+        : '');
+  }
+
+  /* The answer each action returns, field for field as src/pvatlas/server.py
+     declares it. Values are placeholders: this site publishes no record. */
+  var ENV = '\n "as_of_date": "20210304",\n "date_basis": "\u2026",\n "date_gated": true,' +
+            '\n "num_dropped_after_cutoff": 2,\n "num_undated": 1\n}';
+  var ENV0 = '\n "as_of_date": "20210304",\n "date_basis": "nothing: no per-record date",' +
+             '\n "date_gated": false\n}';
+  var RETURNS = {
+    search_pv_guideline:
+      '{\n "success": true,\n "sections": [\n   {"ref_id": "[G_7]",' +
+      '\n    "guideline_id": "guideline_\u2026",\n    "title": "\u2026",' +
+      '\n    "organization": "ICH", "year": 1994,\n    "text": "\u2026"}\n ],' + ENV,
+    search_drug_label:
+      '{\n "success": true,\n "sections": [\n   {"ref_id": "[L_2]", "drug": "\u2026",' +
+      '\n    "section": "adverse_reactions",\n    "effective_time": "20201118",' +
+      '\n    "source": "openFDA", "text": "\u2026"}\n ],' + ENV,
+    search_faers_signal:
+      '{\n "success": true,\n "counts": {"N": \u2026, "n_drug": \u2026,' +
+      '\n            "n_AE": \u2026, "n_drug_AE": \u2026},\n "ref_id": "[F_1]",' + ENV,
+    lookup_meddra_code:
+      '{\n "success": true,\n "ref_id": "[M_1]",\n "term": "\u2026", "level": "PT",' +
+      '\n "hlt": "\u2026", "hlgt": "\u2026", "soc": "\u2026",' + ENV0,
+    _default:
+      '{\n "success": true,\n "entities": [{"ref_id": "[K_3]", "name": "\u2026"}],' +
+      '\n "subgraph": {"nodes": [\u2026], "edges": [\u2026]},' + ENV0
+  };
+
   function actions() {
     /* The nine actions fall into four groups and arrive already in group
        order, so one pass collects them without sorting. */
@@ -328,21 +413,21 @@
       if (!g || g.name !== a[0]) { g = { name: a[0], color: a[1], rows: [] }; GRPS.push(g); }
       g.rows.push(a);
     });
-    $('#action-grid').innerHTML = GRPS.map(function (g) {
+    $('#act-rail').innerHTML = GRPS.map(function (g) {
       return '<div class="act-grp">' +
         '<div class="act-grp-h small-caps" style="color:' + g.color + '">' + esc(g.name) +
         '<span class="act-grp-n">' + g.rows.length + '</span></div>' +
-        '<div class="act-rows">' + g.rows.map(function (a) {
-          return '<div class="act-row" style="--act:' + a[1] + '">' +
-            '<div class="act-row-h">' +
-            '<code class="font-mono text-sm font-semibold">' + esc(a[2]) + '</code>' +
-            '<span class="act-badge">' + esc(a[3]) + '</span>' +
-            '<span class="act-when ' + (a[6] ? 'dated' : 'undated') +
-            '" title="Bounded by ' + (a[6] ? 'the ' : '') + esc(a[5]) + '">' +
-            (a[6] ? 'dated' : 'no date field') + '</span></div>' +
-            '<p class="act-desc">' + esc(a[4]) + '</p></div>';
-        }).join('') + '</div></div>';
+        g.rows.map(function (a) {
+          return '<button class="act-pick" data-act="' + esc(a[2]) + '" style="--act:' + a[1] +
+            '"><code>' + esc(a[2]) + '</code>' +
+            '<span class="act-when ' + (a[6] ? 'dated' : 'undated') + '">' +
+            (a[6] ? 'dated' : 'no date') + '</span></button>';
+        }).join('') + '</div>';
     }).join('');
+    $('#act-rail').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.act-pick') : null;
+      if (b) openAction(b.getAttribute('data-act'));
+    });
 
     $('#refids').innerHTML = REFIDS.map(function (r) {
       return '<div class="flex items-baseline gap-2 text-sm">' +
@@ -495,10 +580,14 @@
   pipeline();
   Promise.all([
     fetch('data/stats.json').then(function (r) { return r.json(); }),
-    fetch('data/catalog.json').then(function (r) { return r.json(); })
+    fetch('data/catalog.json').then(function (r) { return r.json(); }),
+    fetch('data/actions.json').then(function (r) { return r.json(); })
+      .catch(function () { return []; })
   ]).then(function (res) {
     overview(res[0]);
     catalogue(res[1], res[0]);
+    res[2].forEach(function (a) { SCHEMA[a.name] = a; });
+    openAction(ACTS[0][2]);
     show((location.hash || '#overview').slice(1));
   }).catch(function (e) {
     $('#statrow').innerHTML = '<div class="card text-sm">Could not load the site data: ' +

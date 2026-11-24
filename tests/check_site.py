@@ -21,6 +21,9 @@ KEEP = {"id", "title", "organization", "region", "year", "url", "pv"}
 def main() -> int:
     cat = json.loads((DOCS / "data" / "catalog.json").read_text())
     stats = json.loads((DOCS / "data" / "stats.json").read_text())
+    acts_raw = (DOCS / "data" / "actions.json").read_text()
+    acts = json.loads(acts_raw)
+    yml = (DOCS.parent / "configs" / "actions.yaml").read_text()
     blob = (DOCS / "data" / "catalog.json").read_text() + (DOCS / "data" / "stats.json").read_text()
     js = "".join(f.read_text() for f in sorted((DOCS / "assets").glob("*.js")))
     html = (DOCS / "index.html").read_text()
@@ -43,6 +46,14 @@ def main() -> int:
          not re.search(r"localhost|127\.0\.0\.1|tool_proxy|MCP_BASE", js + html)),
         ("no publisher logo",
          not list((DOCS / "assets").glob("logos*")) and "logos/" not in js + html),
+        ("the action space is the nine actions and nothing else",
+         len(acts) == 9 and all(set(a) == {"name", "description", "params"} for a in acts)),
+        ("no action name the schema file does not declare",
+         all(f'name: "{a["name"]}"' in yml for a in acts)),
+        ("no runner detail travelled with the schema",
+         not re.search(r"localhost|server_url|class_name|timeout|127\.0\.0\.1", acts_raw)),
+        ("no record of any kind in the action space",
+         not re.search(r"guideline_\d|\bC\d{7}\b|meddra:", acts_raw, re.I)),
         ("the corpus and the catalogue are both stated, and differ",
          stats["corpus_as_measured"]["guidelines"] > stats["catalog"]["guidelines"] == len(cat)),
     ]
