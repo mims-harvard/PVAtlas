@@ -157,36 +157,6 @@
     <div id="statrow" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-x-8 gap-y-9"></div>
   </div>
 
-  <!-- The episode, standing still. Three steps, no timer: this is what the
-       four-panel animation was trying to say. -->
-  <div class="ep">
-    <div class="ep-step">
-      <div class="ep-n">1</div>
-      <div class="ep-b">
-        <div class="ep-t">An episode opens</div>
-        <div class="ep-d">with a region and a date &mdash; <code>US</code>,
-          <code>2021-03-04</code>. Set by the caller, once.</div>
-      </div>
-    </div>
-    <div class="ep-arrow" aria-hidden="true">&rarr;</div>
-    <div class="ep-step">
-      <div class="ep-n">2</div>
-      <div class="ep-b">
-        <div class="ep-t">The agent takes one of nine actions</div>
-        <div class="ep-d">It passes a query, never a date. It cannot widen the window.</div>
-      </div>
-    </div>
-    <div class="ep-arrow" aria-hidden="true">&rarr;</div>
-    <div class="ep-step">
-      <div class="ep-n">3</div>
-      <div class="ep-b">
-        <div class="ep-t">Records come back, bounded</div>
-        <div class="ep-d">Each carries the identifier its citation is checked against. Anything
-          dated after the cutoff never arrives.</div>
-      </div>
-    </div>
-  </div>
-
   <h2 class="sec-h">The environment, in four parts</h2>
   <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-4 mb-10">
     <div class="card flex flex-col gap-2">
@@ -326,9 +296,9 @@
 
   <div class="card mb-12">
     <div class="card-title">Identifiers the reward can check</div>
-    <p class="text-sm leading-relaxed mt-2">An identifier is built from the record’s own source
-      keys, not a running counter, so the same source keeps it in every turn and one that no
-      query returned points at nothing.</p>
+    <p class="text-sm leading-relaxed mt-2">Every record an action returns carries one, and its
+      prefix says which source it came from. What the check does with them is on the
+      <a href="#verifier">Verifier</a> page.</p>
     <div id="refids" class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-2"></div>
   </div>
 

@@ -490,6 +490,8 @@ details.more > summary:hover {
 /* The figures, sized to be the point of the screen. */
 .glance {
   margin-top: 3.4rem;
+  /* The strip that used to follow carried the gap before the next heading. */
+  margin-bottom: 3.2rem;
   padding-top: 2.2rem;
   border-top: 1px solid var(--hairline);
 }
@@ -497,51 +499,6 @@ details.more > summary:hover {
 .glance .stat-n { font-size: clamp(1.9rem, 3.4vw, 2.7rem); line-height: 1.02; }
 .glance .stat-rule { width: 1.9rem; }
 
-/* The episode, standing still. */
-.ep {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: stretch;
-  gap: 0.9rem;
-  margin: 3.4rem 0 3rem;
-}
-.ep-step {
-  display: flex;
-  gap: 0.75rem;
-  border: 1px solid var(--hairline);
-  border-radius: 0.9rem;
-  background: #fff;
-  padding: 1.05rem 1.15rem;
-  min-width: 0;
-}
-.ep-n {
-  flex: none;
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 999px;
-  background: var(--ink);
-  color: #fff;
-  font-size: 0.74rem;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.ep-b { min-width: 0; }
-.ep-t { font-size: 0.92rem; font-weight: 600; color: var(--ink); line-height: 1.3; }
-.ep-d { font-size: 0.8rem; line-height: 1.5; color: var(--muted); margin-top: 0.3rem; }
-.ep-d code {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.74rem;
-  background: var(--bg-dim);
-  border-radius: 4px;
-  padding: 0.04rem 0.3rem;
-}
-.ep-arrow { align-self: center; color: var(--fade, #CBD5E1); font-size: 1.15rem; }
-@media (max-width: 900px) {
-  .ep { grid-template-columns: minmax(0, 1fr); }
-  .ep-arrow { display: none; }
-}
 
 /* The hero carries a second column on a wide screen: the headline says what
    this is, the panel beside it shows what it does. */

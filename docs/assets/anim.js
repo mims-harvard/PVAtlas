@@ -191,8 +191,7 @@
     text(RX + RW - 14, gy + 2, 'attached identifiers that were returned', 'v-gsub', host,
          { 'text-anchor': 'end' });
     text(LX, H - 8,
-         'An identifier is built from the record’s own source keys, not a per-call counter, ' +
-         'so a citation can only name what this episode actually returned.', 'v-foot', host);
+         'A citation can only name what this episode actually returned.', 'v-foot', host);
   }
 
   /* ── the second and third checks ────────────────────────────────────────
