@@ -143,28 +143,27 @@
     chart('#ch-split', {
       tooltip: { trigger: 'item', formatter: function (p0) {
         return p0.name + '<br/>' + fmt(p0.value) + ' (' + p0.percent + '%)'; } },
+      /* The ring sits in a 248px inset, so a legend at its side lands on the
+         centre number. It goes underneath instead. */
       legend: {
-        orient: 'vertical', right: 8, top: 'center', itemGap: 12, icon: 'circle',
-        textStyle: { fontFamily: 'Inter', fontSize: 12, color: '#1E293B' },
+        orient: 'horizontal', bottom: 0, left: 'center', itemGap: 14, icon: 'circle',
+        itemWidth: 8, itemHeight: 8,
+        textStyle: { fontFamily: 'Inter', fontSize: 10.5, color: '#475569' },
         formatter: function (name) {
           var v = name === 'Pharmacovigilance' ? pv : cl;
-          return name + '  ' + fmt(v) + '  ' +
-                 (tot ? ((v / tot) * 100).toFixed(1) : '0') + '%';
+          return name + '  ' + fmt(v);
         }
       },
       series: [{
-        type: 'pie', radius: ['58%', '82%'], center: ['30%', '50%'],
+        type: 'pie', radius: ['52%', '74%'], center: ['50%', '42%'],
         avoidLabelOverlap: false, label: { show: false }, labelLine: { show: false },
         itemStyle: { borderColor: '#fff', borderWidth: 2 },
         data: [{ value: pv, name: 'Pharmacovigilance', itemStyle: { color: '#4F46E5' } },
                { value: cl, name: 'Clinical', itemStyle: { color: '#0EA5E9' } }]
       }],
       graphic: [
-        { type: 'text', left: '26%', top: '44%', style: {
-            text: fmt(tot), fontSize: 21, fontWeight: 600, fill: '#0F172A',
-            fontFamily: 'Inter', textAlign: 'center' } },
-        { type: 'text', left: '26%', top: '60%', style: {
-            text: 'listed here', fontSize: 10, fill: '#94A3B8',
+        { type: 'text', left: 'center', top: '34%', style: {
+            text: fmt(tot), fontSize: 19, fontWeight: 600, fill: '#0F172A',
             fontFamily: 'Inter', textAlign: 'center' } }
       ]
     });

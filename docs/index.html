@@ -226,19 +226,23 @@
           <span class="inline-flex items-center gap-1.5"><i style="width:.5rem;height:.5rem;border-radius:999px;background:#0EA5E9;display:inline-block"></i>clinical</span>
         </div>
       </div>
-      <div id="ch-org" style="height:330px"></div>
+      <div class="orgwrap">
+        <div id="ch-org" style="height:330px"></div>
+        <!-- Most organizations hold a few dozen documents, so the bar chart is
+             empty on its right below the first rows. The split goes there. -->
+        <div class="split-inset">
+          <div class="inset-t">Pharmacovigilance and clinical</div>
+          <div id="ch-split" style="height:150px"></div>
+          <div class="inset-n">of the 3,984 listed here &mdash; the corpus holds 4,078</div>
+        </div>
+      </div>
     </div>
     <div class="flex flex-col gap-5">
-      <div class="card"><div class="card-title">Pharmacovigilance and clinical</div>
-        <p class="text-xs text-muted mt-1">Of the 3,984 documents listed in the catalogue.</p>
-        <div id="ch-split" style="height:168px"></div></div>
       <div class="card"><div class="card-title">Year of publication</div>
-        <div id="ch-year" style="height:160px"></div></div>
+        <div id="ch-year" style="height:170px"></div></div>
+      <div class="card"><div class="card-title">Region each guideline applies to</div>
+        <div id="regchips" class="flex flex-wrap gap-1.5 mt-2"></div></div>
     </div>
-  </div>
-  <div class="card mt-5">
-    <div class="card-title">Region each guideline applies to</div>
-    <div id="regchips" class="flex flex-wrap gap-1.5 mt-2"></div>
   </div>
 </section>
 

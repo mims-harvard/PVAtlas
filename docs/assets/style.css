@@ -730,6 +730,9 @@ details.more > summary:hover {
 .lp-ans .lp-box { stroke: #8B5CF6; stroke-width: 1.6; }
 .lp-ans .lp-t { fill: #7C3AED; }
 .lp-arrow { fill: #4F46E5; }
+.lp-wire { fill: none; stroke: #CBD5E1; stroke-width: 1.4; stroke-dasharray: 5 5;
+           animation: flow 1.3s linear infinite; }
+.lp-reward { stroke: #14B8A6; }
 
 @media (prefers-reduced-motion: reduce) { .lp-flow { animation: none; } }
 .hf-foot { font-size: 0.74rem; line-height: 1.5; color: var(--muted); margin-top: 0.7rem; }
@@ -836,6 +839,33 @@ details.more > summary:hover {
     animation: none;
     opacity: 1;
     transform: none;
+  }
+}
+
+/* The split sits inside the bar chart's empty corner on a wide screen, and
+   drops back into the flow when there is no empty corner to sit in. */
+.orgwrap { position: relative; }
+.split-inset { margin-top: 0.8rem; }
+.inset-t {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--subtle);
+}
+.inset-n { font-size: 0.68rem; color: var(--subtle); text-align: center; margin-top: 0.35rem; }
+@media (min-width: 1100px) {
+  .split-inset {
+    position: absolute;
+    right: 0.25rem;
+    bottom: 0.25rem;
+    width: 15.5rem;
+    margin-top: 0;
+    padding: 0.6rem 0.7rem 0.5rem;
+    border: 1px solid var(--hairline);
+    border-radius: 0.7rem;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(2px);
   }
 }
 

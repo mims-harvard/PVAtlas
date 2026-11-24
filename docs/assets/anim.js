@@ -25,66 +25,94 @@
     return t;
   }
 
-  /* ── the hero: PVigil learning inside PVAtlas ──────────────────────────
-     Four stations, in the order an episode happens: the policy acts, the
-     environment answers with records, the policy writes an answer whose steps
-     attach those records, the verifiers score what was attached, and the
-     reward moves the policy. Labels sit inside the loop, which is otherwise
-     empty, so nothing overlaps. Only the dashes move. */
+  /* ── the hero: PVigil acting in PVAtlas ────────────────────────────────
+     Follows Figure 1a. PVigil is the only actor: it queries, it writes the
+     reasoning steps, it answers. PVAtlas answers queries and nothing else.
+     The verifiers read each step and return a reward during training only. */
   function learnLoop() {
     var host = document.getElementById('loop-svg');
     if (!host) return;
-    var W = 430, H = 286;
+    var W = 430, H = 300;
     host.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     host.setAttribute('role', 'img');
     host.setAttribute('aria-label',
-      'A loop of four stations. PVigil, the policy, takes one of nine query actions. ' +
-      'PVAtlas answers with records, each carrying a reference identifier. PVigil writes an ' +
-      'answer whose reasoning steps attach those records. The verifiers check that every ' +
-      'attached identifier was returned in this episode and score the trace. The reward ' +
-      'updates the policy.');
+      'PVigil queries PVAtlas with one of nine query actions. PVAtlas returns records, each ' +
+      'with a source identifier, bounded by the date and the region of the case; these form ' +
+      'the observation for that turn. PVigil then writes reasoning steps, attaches to each ' +
+      'step the record that supports it, and gives a final answer. The verifiers check each ' +
+      'reasoning step and return a reward to PVigil, during training only.');
 
-    var NW = 124, NH = 50;
-    var LX = 14 + NW / 2, RX = W - 14 - NW / 2;   // column centres
-    var TY = 44, BY = H - 62;                      // row centres
+    var EX = 104, AX = 320, TY = 46;        // environment and agent, side by side
+    var BW = 164, BH = 54;
 
-    // the path the episode travels, clockwise from the policy
-    var ring = 'M ' + LX + ' ' + TY + ' H ' + RX + ' V ' + BY + ' H ' + LX + ' Z';
-    el('path', { d: ring, class: 'lp-ring' }, host);
-    el('path', { d: ring, class: 'lp-flow' }, host);
+    // PVAtlas, what is queried
+    var env = el('g', { class: 'lp-node lp-env' }, host);
+    el('rect', { x: EX - BW / 2, y: TY - BH / 2, width: BW, height: BH, rx: 10,
+                 class: 'lp-box' }, env);
+    text(EX, TY - 5, 'PVAtlas', 'lp-t', env, { 'text-anchor': 'middle' });
+    text(EX, TY + 10, 'records, bounded by the', 'lp-s', env, { 'text-anchor': 'middle' });
+    text(EX, TY + 21, 'date and region of the case', 'lp-s', env, { 'text-anchor': 'middle' });
 
-    [[LX, TY, 'PVigil', 'the policy', 'lp-agent'],
-     [RX, TY, 'PVAtlas', 'nine query actions', 'lp-env'],
-     [RX, BY, 'Answer', 'steps, with records attached', 'lp-ans'],
-     [LX, BY, 'Verifiers', 'g_valid \u00b7 eight scores', 'lp-ver']
-    ].forEach(function (n) {
-      var g = el('g', { class: 'lp-node ' + n[4] }, host);
-      el('rect', { x: n[0] - NW / 2, y: n[1] - NH / 2, width: NW, height: NH, rx: 10,
-                   class: 'lp-box' }, g);
-      text(n[0], n[1] - 3, n[2], 'lp-t', g, { 'text-anchor': 'middle' });
-      text(n[0], n[1] + 12, n[3], 'lp-s', g, { 'text-anchor': 'middle' });
-    });
+    // PVigil, which does everything else
+    var ag = el('g', { class: 'lp-node lp-agent' }, host);
+    el('rect', { x: AX - BW / 2, y: TY - BH / 2, width: BW, height: BH, rx: 10,
+                 class: 'lp-box' }, ag);
+    text(AX, TY - 2, 'PVigil', 'lp-t', ag, { 'text-anchor': 'middle' });
+    text(AX, TY + 14, 'the policy', 'lp-s', ag, { 'text-anchor': 'middle' });
 
-    // every label sits inside the rectangle, where nothing else is drawn
-    var MX = (LX + RX) / 2, MY = (TY + BY) / 2;
-    text(MX, TY + 18, 'acts \u2014 one of nine', 'lp-edge', host, { 'text-anchor': 'middle' });
-    text(MX, TY + 31, 'under the conditions of practice', 'lp-edge', host,
+    // the two directions between them
+    var x1 = EX + BW / 2, x2 = AX - BW / 2;
+    el('path', { d: 'M' + x2 + ',' + (TY - 12) + ' H' + (x1 + 6), class: 'lp-wire' }, host);
+    el('path', { d: 'M -5 -4 L 4 0 L -5 4 Z', class: 'lp-arrow',
+                 transform: 'translate(' + (x1 + 4) + ',' + (TY - 12) + ') rotate(180)' }, host);
+    el('path', { d: 'M' + x1 + ',' + (TY + 12) + ' H' + (x2 - 6), class: 'lp-wire' }, host);
+    el('path', { d: 'M -5 -4 L 4 0 L -5 4 Z', class: 'lp-arrow',
+                 transform: 'translate(' + (x2 - 4) + ',' + (TY + 12) + ')' }, host);
+    /* Only ~52px separates the two boxes, so these sit above and below the
+       row rather than between them, where they landed on the boxes. */
+    text((x1 + x2) / 2, TY - 34, 'one of nine actions', 'lp-edge', host,
          { 'text-anchor': 'middle' });
-    text(RX - NW / 2 - 10, MY + 12, 'records come back', 'lp-edge', host,
-         { 'text-anchor': 'end' });
-    text(RX - NW / 2 - 10, MY + 26, '[G_7]  [L_2]', 'lp-ref', host, { 'text-anchor': 'end' });
-    text(MX, BY - 14, 'scores what the answer attached', 'lp-edge', host,
+    text((x1 + x2) / 2, TY + 42, 'records, each with', 'lp-edge', host,
          { 'text-anchor': 'middle' });
-    text(LX + NW / 2 + 10, MY - 26, 'feedback on each', 'lp-edge', host);
-    text(LX + NW / 2 + 10, MY - 12, 'reasoning step', 'lp-edge', host);
+    text((x1 + x2) / 2, TY + 52, 'a source identifier', 'lp-edge', host,
+         { 'text-anchor': 'middle' });
 
-    // direction, so the loop is not ambiguous
-    [[MX + 26, TY, 0], [RX, MY + 22, 90], [MX - 26, BY, 180], [LX, MY - 22, 270]]
-      .forEach(function (a) {
-        el('path', { d: 'M -5 -4 L 4 0 L -5 4 Z', class: 'lp-arrow',
-                     transform: 'translate(' + a[0] + ',' + a[1] + ') rotate(' + a[2] + ')' },
-           host);
-      });
+    // what PVigil writes. The arrow leaves PVigil, not the environment.
+    var WY = 150;
+    el('path', { d: 'M' + AX + ',' + (TY + BH / 2) + ' V' + (WY - 30), class: 'lp-wire' }, host);
+    el('path', { d: 'M -5 -4 L 4 0 L -5 4 Z', class: 'lp-arrow',
+                 transform: 'translate(' + AX + ',' + (WY - 28) + ') rotate(90)' }, host);
+    text(AX + 10, TY + BH / 2 + 22, 'writes', 'lp-edge', host);
+
+    var out = el('g', { class: 'lp-node lp-ans' }, host);
+    el('rect', { x: 36, y: WY - 26, width: W - 72, height: 76, rx: 10, class: 'lp-box' }, out);
+    text(W / 2, WY - 8, 'Reasoning steps', 'lp-t', out, { 'text-anchor': 'middle' });
+    text(W / 2, WY + 8, 'each with the record that supports it', 'lp-s', out,
+         { 'text-anchor': 'middle' });
+    text(W / 2, WY + 28, '\u2026 then the final answer', 'lp-s', out, { 'text-anchor': 'middle' });
+    text(W / 2 - 92, WY + 8, '[G_7]', 'lp-ref', out, { 'text-anchor': 'middle' });
+    text(W / 2 + 92, WY + 8, '[L_2]', 'lp-ref', out, { 'text-anchor': 'middle' });
+
+    // the verifiers read each step
+    var VY = 252;
+    el('path', { d: 'M' + (W / 2) + ',' + (WY + 50) + ' V' + (VY - 26), class: 'lp-wire' }, host);
+    el('path', { d: 'M -5 -4 L 4 0 L -5 4 Z', class: 'lp-arrow',
+                 transform: 'translate(' + (W / 2) + ',' + (VY - 24) + ') rotate(90)' }, host);
+
+    var ver = el('g', { class: 'lp-node lp-ver' }, host);
+    el('rect', { x: W / 2 - 92, y: VY - 22, width: 184, height: 44, rx: 10, class: 'lp-box' },
+       ver);
+    text(W / 2, VY - 4, 'Verifiers', 'lp-t', ver, { 'text-anchor': 'middle' });
+    text(W / 2, VY + 11, 'check each reasoning step', 'lp-s', ver, { 'text-anchor': 'middle' });
+
+    // reward, back to the policy, in training only
+    el('path', { d: 'M' + (W / 2 + 92) + ',' + VY + ' H' + (W - 16) + ' V' + (TY + 8) +
+                    ' H' + (AX + BW / 2 + 4), class: 'lp-wire lp-reward' }, host);
+    el('path', { d: 'M -5 -4 L 4 0 L -5 4 Z', class: 'lp-arrow',
+                 transform: 'translate(' + (AX + BW / 2 + 2) + ',' + (TY + 8) + ') rotate(180)' },
+       host);
+    text(W - 22, VY - 14, 'reward', 'lp-edge', host, { 'text-anchor': 'end' });
+    text(W - 22, VY - 4, 'training only', 'lp-edge', host, { 'text-anchor': 'end' });
   }
 
   /* ── the verifier: how a reasoning trace is checked ─────────────────────
