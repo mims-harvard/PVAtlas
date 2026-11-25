@@ -57,7 +57,7 @@ nothing at all if any check fails.
 
 | | |
 |---|---|
-| `docs/index.html` | all six tabs |
+| `docs/index.html` | all seven tabs |
 | `docs/assets/app.js` | tab routing, charts, the schema graph, the catalogue |
 | `docs/assets/style.css` | the design system: white, crisp type, coloured accents |
 | `docs/data/*.json` | built by `scripts/build_site_data.py` |

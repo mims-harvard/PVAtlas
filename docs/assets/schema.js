@@ -51,11 +51,11 @@
   /* ── zones ───────────────────────────────────────────────────────────
      Every node below sits on this grid. Nothing is placed by eye.      */
   var ZONES = [
-    ['GUIDELINES — DOCUMENTS', 24, 56, 304, 234, IND],
-    ['DRUG LABELS — DOCUMENTS', 24, 304, 304, 182, SKY],
-    ['CASE REPORTS — DOCUMENTS', 352, 56, 208, 112, VIO],
-    ['MEDDRA — DICTIONARY', 584, 44, 592, 96, TEA],
-    ['DRUG SAFETY GRAPH — ENTITIES AND RELATIONS', 352, 192, 824, 310, AMB]
+    ['GUIDELINES · DOCUMENTS', 24, 56, 304, 234, IND],
+    ['DRUG LABELS · DOCUMENTS', 24, 304, 304, 182, SKY],
+    ['ICSRS · DOCUMENTS', 352, 56, 208, 112, VIO],
+    ['MEDDRA · DICTIONARY', 584, 44, 592, 96, TEA],
+    ['DRUG SAFETY GRAPH · ENTITIES AND RELATIONS', 352, 192, 824, 310, AMB]
   ];
   var zLayer = s('g', {}), eLayer = s('g', {}), nLayer = s('g', {});
   ZONES.forEach(function (z) {

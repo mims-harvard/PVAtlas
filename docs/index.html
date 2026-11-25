@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>PVAtlas — a global pharmacovigilance environment</title>
-<meta name="description" content="PVAtlas is a pharmacovigilance environment an agent can act in: an observation space of guidelines, drug labels, case safety reports, MedDRA, drug safety associations and pharmacology, reached through an action space of nine query actions, every answer bounded by the date and the region the episode opened with."/>
+<title>PVAtlas, a global drug safety environment</title>
+<meta name="description" content="PVAtlas is a global drug safety environment for training and evaluating AI agents. It holds the records that safety experts consult, returns only the records available at the date and in the region of each case, and checks each reasoning step of the agent against these records."/>
 <link rel="icon" type="image/png" href="assets/logo-pvatlas.png"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
@@ -84,14 +84,13 @@
     </div>
     <nav class="flex flex-wrap gap-1" id="tabs">
       <button class="tab-btn active" data-tab="overview">Overview</button>
-      <button class="tab-btn" data-tab="records">Observations</button>
+      <button class="tab-btn" data-tab="records">Records</button>
       <button class="tab-btn" data-tab="actions">Actions</button>
-      <button class="tab-btn" data-tab="verifier">Verifier</button>
-      <button class="tab-btn" data-tab="pipeline">Internals</button>
-      <button class="tab-btn" data-tab="catalogue">Catalogue</button>
+      <button class="tab-btn" data-tab="rules">Rules</button>
+      <button class="tab-btn" data-tab="verifier">Verifiers</button>
+      <button class="tab-btn" data-tab="catalogue">Guidelines</button>
       <button class="tab-btn" data-tab="cite">Cite</button>
     </nav>
-    <a class="btn-secondary text-sm" href="https://github.com/mims-harvard/PVAtlas">GitHub</a>
   </div>
 </header>
 
@@ -105,43 +104,44 @@
       <span class="wordmark">PVAtlas</span>
       <span class="wordmark-tag">Environment</span>
     </div>
-    <h1 class="hero-h1">A global pharmacovigilance environment an agent can act in.</h1>
+    <h1 class="hero-h1">A global drug safety environment.</h1>
+    <p class="hero-lede">PVAtlas holds the records that safety experts consult. In each episode,
+      it returns only the records available at the date and in the region of the case, and it
+      checks each reasoning step of the agent against these records.</p>
     <p class="hero-sub" id="hero-sub">&nbsp;</p>
 
-    <!-- The first thing you can do. It searches the citations this site already
-         publishes, in the browser: there is no server behind it. -->
-    <div class="hero-find">
+        <div class="hero-find">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
            aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
       <input id="hero-q" type="search" autocomplete="off"
-             placeholder="Search the published guideline citations&hellip;"/>
+             placeholder="Search the guidelines in PVAtlas&hellip;"/>
     </div>
 
     <div class="mt-7 links">
-      <a class="plink" href="#cite" data-tab-link="cite">
+      <a class="plink" id="paper-link">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
              aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
-        <span><strong>Paper</strong><em>Preprint &middot; cite</em></span>
+        <span><strong>Paper</strong><em>Coming soon</em></span>
       </a>
       <a class="plink" href="https://github.com/mims-harvard/PVAtlas">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.9 5.33.9 11.6c0 4.9 3.17 9.06 7.57 10.53.55.1.75-.24.75-.53v-1.9c-3.08.67-3.73-1.3-3.73-1.3-.5-1.29-1.23-1.63-1.23-1.63-1-.69.08-.67.08-.67 1.11.08 1.7 1.14 1.7 1.14.99 1.7 2.59 1.2 3.22.92.1-.72.39-1.2.7-1.48-2.46-.28-5.05-1.23-5.05-5.48 0-1.21.43-2.2 1.14-2.98-.11-.28-.5-1.41.11-2.94 0 0 .93-.3 3.05 1.14a10.6 10.6 0 0 1 5.56 0c2.12-1.44 3.05-1.14 3.05-1.14.61 1.53.22 2.66.11 2.94.71.78 1.14 1.77 1.14 2.98 0 4.26-2.6 5.2-5.07 5.47.4.35.76 1.03.76 2.08v3.08c0 .3.2.64.76.53A11.11 11.11 0 0 0 23.1 11.6C23.1 5.33 18.27.5 12 .5z"/></svg>
-        <span><strong>PVAtlas</strong><em>The environment</em></span>
+        <span><strong>Code</strong><em>PVAtlas on GitHub</em></span>
       </a>
-      <a class="plink" href="https://github.com/mims-harvard/PVigil">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.9 5.33.9 11.6c0 4.9 3.17 9.06 7.57 10.53.55.1.75-.24.75-.53v-1.9c-3.08.67-3.73-1.3-3.73-1.3-.5-1.29-1.23-1.63-1.23-1.63-1-.69.08-.67.08-.67 1.11.08 1.7 1.14 1.7 1.14.99 1.7 2.59 1.2 3.22.92.1-.72.39-1.2.7-1.48-2.46-.28-5.05-1.23-5.05-5.48 0-1.21.43-2.2 1.14-2.98-.11-.28-.5-1.41.11-2.94 0 0 .93-.3 3.05 1.14a10.6 10.6 0 0 1 5.56 0c2.12-1.44 3.05-1.14 3.05-1.14.61 1.53.22 2.66.11 2.94.71.78 1.14 1.77 1.14 2.98 0 4.26-2.6 5.2-5.07 5.47.4.35.76 1.03.76 2.08v3.08c0 .3.2.64.76.53A11.11 11.11 0 0 0 23.1 11.6C23.1 5.33 18.27.5 12 .5z"/></svg>
+      <a class="plink" href="https://mims-harvard.github.io/PVigil/">
+        <svg viewBox="-26 -30 52 62" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M0 -26 L22 -18 L22 2 Q22 18 0 28 Q-22 18 -22 2 L-22 -18 Z"/><path d="M-13 2 H-6 L-2 -8 L3 10 L7 2 H13"/></svg>
         <span><strong>PVigil</strong><em>The agent</em></span>
+      </a>
+      <a class="plink" href="#cite" data-tab-link="cite">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 11.5C4 7.9 6 5.3 9.5 4.5l.6 1.6C8 6.9 7 8.3 7 10h3v7H4zM13.5 11.5c0-3.6 2-6.2 5.5-7l.6 1.6c-2.1.8-3.1 2.2-3.1 3.9h3v7h-6z"/></svg>
+        <span><strong>Cite</strong><em>How to cite</em></span>
       </a>
     </div>
    </div>
 
-   <!-- The cutoff doing its work. A call and its answer said what the wire
-        looks like; this says why the wire is shaped that way. -->
-   <aside class="hero-fig">
-     <div class="hf-h">PVigil, learning in the environment</div>
+<aside class="hero-fig">
+     <div class="hf-h">PVigil acts in PVAtlas</div>
      <svg id="loop-svg"></svg>
-     <div class="hf-foot">PVigil learned verifiable reasoning by acting under the conditions
-       of practice &mdash; a date and a region it does not control &mdash; and by receiving
-       feedback on each reasoning step, not only on the final answer.</div>
+     <div class="hf-cap">PVAtlas supports PVigil in training, in evaluation and in the assessment of new cases.</div>
    </aside>
   </div>
 
@@ -150,61 +150,31 @@
     <div id="statrow" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-x-8 gap-y-9"></div>
   </div>
 
-  <h2 class="sec-h">The environment, in four parts</h2>
+  <h2 class="sec-h">The four parts of PVAtlas</h2>
   <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-4 mb-10">
     <div class="card flex flex-col gap-2">
-      <span class="small-caps" style="color:#4F46E5">Observation space</span>
-      <h3 class="text-lg font-semibold">Six kinds of source</h3>
-      <p class="text-sm leading-relaxed">Guidelines, labels, case reports, MedDRA, associations, pharmacology.</p>
-      <a class="text-sm mt-auto pt-2" href="#records">What an action can return &rarr;</a>
+      <span class="small-caps" style="color:#4F46E5">Records</span>
+      <h3 class="text-lg font-semibold">What safety experts consult</h3>
+      <p class="text-sm leading-relaxed">Guidelines, drug labels, ICSRs, MedDRA, drug safety associations and pharmacology.</p>
+      <a class="text-sm mt-auto pt-2" href="#records">See the records &rarr;</a>
     </div>
     <div class="card flex flex-col gap-2">
-      <span class="small-caps" style="color:#0EA5E9">Action space</span>
+      <span class="small-caps" style="color:#0EA5E9">Actions</span>
       <h3 class="text-lg font-semibold">Nine query actions</h3>
-      <p class="text-sm leading-relaxed">Two guideline, five drug-record, one case-report, one MedDRA.</p>
-      <a class="text-sm mt-auto pt-2" href="#actions">Their schemas, and one call &rarr;</a>
+      <p class="text-sm leading-relaxed">The agent acts through nine query actions and a final answer. Each query returns records with identifiers.</p>
+      <a class="text-sm mt-auto pt-2" href="#actions">See the actions &rarr;</a>
     </div>
     <div class="card flex flex-col gap-2" style="border-color:#E9D5FF;background:#FDFAFF">
-      <span class="small-caps" style="color:#8B5CF6">Bounds of the episode</span>
-      <h3 class="text-lg font-semibold">Region, and date</h3>
-      <p class="text-sm leading-relaxed">The region of the case plus the global bodies; nothing dated after it. Neither is the agent’s to set.</p>
-      <a class="text-sm mt-auto pt-2" href="#actions">How both are applied &rarr;</a>
+      <span class="small-caps" style="color:#8B5CF6">Rules of each episode</span>
+      <h3 class="text-lg font-semibold">The date and the region</h3>
+      <p class="text-sm leading-relaxed">PVAtlas sets both from the case. The agent sees only the records that a safety expert could consult at that date and in that region.</p>
+      <a class="text-sm mt-auto pt-2" href="#rules">See the rules &rarr;</a>
     </div>
     <div class="card flex flex-col gap-2">
-      <span class="small-caps" style="color:#14B8A6">What an answer carries</span>
-      <h3 class="text-lg font-semibold">Records, never free text</h3>
-      <p class="text-sm leading-relaxed">Every answer is a record with an identifier.</p>
-      <a class="text-sm mt-auto pt-2" href="#actions">What an answer carries &rarr;</a>
-    </div>
-  </div>
-
-  <h2 class="sec-h">The guideline corpus</h2>
-  <p class="sec-sub">The documents themselves stay with their publishers.</p>
-  <div class="grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-5 items-start">
-    <div class="card">
-      <div class="flex items-baseline justify-between flex-wrap gap-2">
-        <div class="card-title !mb-0">Issuing organizations</div>
-        <div class="flex gap-4 text-xs text-muted items-center">
-          <span class="inline-flex items-center gap-1.5"><i style="width:.5rem;height:.5rem;border-radius:999px;background:#4F46E5;display:inline-block"></i>pharmacovigilance</span>
-          <span class="inline-flex items-center gap-1.5"><i style="width:.5rem;height:.5rem;border-radius:999px;background:#0EA5E9;display:inline-block"></i>clinical</span>
-        </div>
-      </div>
-      <div class="orgwrap">
-        <div id="ch-org" style="height:330px"></div>
-        <!-- Most organizations hold a few dozen documents, so the bar chart is
-             empty on its right below the first rows. The split goes there. -->
-        <div class="split-inset">
-          <div class="inset-t">Pharmacovigilance and clinical</div>
-          <div id="ch-split" style="height:150px"></div>
-          <div class="inset-n">of the 4,078 in the corpus; 3,984 are listed here</div>
-        </div>
-      </div>
-    </div>
-    <div class="flex flex-col gap-5">
-      <div class="card"><div class="card-title">Year of publication</div>
-        <div id="ch-year" style="height:170px"></div></div>
-      <div class="card"><div class="card-title">Region each guideline applies to</div>
-        <div id="regchips" class="flex flex-wrap gap-1.5 mt-2"></div></div>
+      <span class="small-caps" style="color:#14B8A6">Verifiers</span>
+      <h3 class="text-lg font-semibold">A check on each reasoning step</h3>
+      <p class="text-sm leading-relaxed">The verifiers check each reasoning step against its attached records. Their scores are the reward in training.</p>
+      <a class="text-sm mt-auto pt-2" href="#verifier">See the verifiers &rarr;</a>
     </div>
   </div>
 </section>
@@ -212,58 +182,89 @@
 <!-- ─────────────────────────────── records ────────────────────────────── -->
 <section id="tab-records" class="tabpane hidden">
   <div class="pt-10 pb-6 max-w-3xl">
-    <h2 class="text-3xl font-semibold">The observation space</h2>
-    <p class="lede mt-3">Everything an action can return. Six kinds of source &mdash; three
-      queried live, three a fixed snapshot &mdash; and each card says which actions reach it,
-      what identifier its records carry, and which date the rule lands on.</p>
+    <h2 class="text-3xl font-semibold">The records</h2>
+    <p class="lede mt-3">PVAtlas holds six kinds of records. Each card names the query actions
+      that return the records, the identifier that the records carry and the date that the
+      date rule uses.</p>
   </div>
-  <div class="card !p-3 md:!p-5 mb-6">
-    <div class="schema-wrap">
-      <svg id="schema-svg" viewBox="0 0 1200 556" role="img"
-           aria-label="The PVAtlas schema. Documents, drawn as pages: guideline, guideline section, drug label version, label section and case safety report. Entities, drawn as circles: organization, region, drug, adverse event, disease, phenotype, target and pathway, with the MedDRA chain from preferred term to system organ class. The drug is where the documents and the graph meet."></svg>
+  <div class="card !p-3 md:!p-5 mb-4">
+    <div class="fig-wrap">
+      <svg viewBox="0 0 1290 340" role="img" aria-label="One case, with a drug, an adverse event, a date and a region, queries PVAtlas. PVAtlas can return six kinds of records: ICSRs, guidelines, drug labels, MedDRA codes, drug safety associations and drug pharmacology."><rect x="0" y="96" width="210" height="150" rx="16" fill="#FDF2F5" stroke="#E6C4D0" stroke-width="1.5"/><text x="20" y="126" font-size="12" font-weight="700" fill="#9F1239" letter-spacing="1">ONE CASE</text><text x="20" y="152" font-size="13" fill="#0F172A">a drug, an adverse event,</text><text x="20" y="170" font-size="13" fill="#0F172A">a date and a region</text><text x="20" y="206" font-size="12" fill="#64748B">The date and the region</text><text x="20" y="223" font-size="12" fill="#64748B">limit what is returned.</text><rect x="330" y="20" width="296" height="140" rx="16" fill="#fff" stroke="#E2E8F0" stroke-width="1.4"/><rect x="330" y="42" width="4" height="34" rx="2" fill="#7C3AED"/><text x="352" y="58" font-size="14" font-weight="700" fill="#0F172A">ICSRs</text><text x="352" y="104" font-size="30" font-weight="700" fill="#7C3AED">1.1M+</text><text x="352" y="132" font-size="12.5" fill="#64748B">cases from over 200 countries</text><rect x="648" y="20" width="296" height="140" rx="16" fill="#fff" stroke="#E2E8F0" stroke-width="1.4"/><rect x="648" y="42" width="4" height="34" rx="2" fill="#4F46E5"/><text x="670" y="58" font-size="14" font-weight="700" fill="#0F172A">Guidelines</text><text x="670" y="104" font-size="30" font-weight="700" fill="#4F46E5">4,078</text><text x="670" y="132" font-size="12.5" fill="#64748B">from 19 organizations</text><rect x="966" y="20" width="296" height="140" rx="16" fill="#fff" stroke="#E2E8F0" stroke-width="1.4"/><rect x="966" y="42" width="4" height="34" rx="2" fill="#0EA5E9"/><text x="988" y="58" font-size="14" font-weight="700" fill="#0F172A">Drug labels</text><text x="988" y="104" font-size="30" font-weight="700" fill="#0EA5E9">3 sources</text><text x="988" y="132" font-size="12.5" fill="#64748B">label in force at the case date</text><rect x="330" y="186" width="296" height="140" rx="16" fill="#fff" stroke="#E2E8F0" stroke-width="1.4"/><rect x="330" y="208" width="4" height="34" rx="2" fill="#0D9488"/><text x="352" y="224" font-size="14" font-weight="700" fill="#0F172A">MedDRA</text><text x="352" y="270" font-size="30" font-weight="700" fill="#0D9488">91,317</text><text x="352" y="298" font-size="12.5" fill="#64748B">codes for adverse events</text><rect x="648" y="186" width="296" height="140" rx="16" fill="#fff" stroke="#E2E8F0" stroke-width="1.4"/><rect x="648" y="208" width="4" height="34" rx="2" fill="#D97706"/><text x="670" y="224" font-size="14" font-weight="700" fill="#0F172A">Drug safety associations</text><text x="670" y="270" font-size="30" font-weight="700" fill="#D97706">1,255,810</text><text x="670" y="298" font-size="12.5" fill="#64748B">drugs, diseases, phenotypes</text><rect x="966" y="186" width="296" height="140" rx="16" fill="#fff" stroke="#E2E8F0" stroke-width="1.4"/><rect x="966" y="208" width="4" height="34" rx="2" fill="#E11D48"/><text x="988" y="224" font-size="14" font-weight="700" fill="#0F172A">Drug pharmacology</text><text x="988" y="270" font-size="30" font-weight="700" fill="#E11D48">13,116</text><text x="988" y="298" font-size="12.5" fill="#64748B">drugs with their mechanism</text><path d="M212 171 H300 M300 90 V256 M300 90 H326 M300 256 H326" fill="none" stroke="#94A3B8" stroke-width="1.6"/><text x="256" y="162" font-size="11.5" fill="#64748B" text-anchor="middle">queries</text></svg>
     </div>
   </div>
-  <p class="caption mb-12">
-    <strong>Most of PVAtlas is documents</strong>, retrieved as passages and cited by section. The
-    drug safety graph and MedDRA are the parts that really are a graph &mdash;
-    <strong id="kg-n">&mdash;</strong> nodes, <strong id="kg-e">&mdash;</strong> relations &mdash;
-    and the drug is where the two meet.
-  </p>
+  <p class="caption mb-12">Each query starts from one case. The date and the region of the case
+    limit the records that PVAtlas returns. MedDRA and the drug safety graph hold
+    <strong id="kg-n">&ndash;</strong> nodes and <strong id="kg-e">&ndash;</strong> relations.</p>
 
   <div id="record-cards" class="grid md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
 
   <div class="card mt-8">
     <div class="card-title">The drug safety graph, by node type</div>
-    <p class="text-sm text-muted mt-1">Node counts. The graph itself is not published.</p>
+    <p class="text-sm text-muted mt-1">Number of nodes of each type.</p>
     <div id="ch-kg" style="height:300px"></div>
   </div>
+  <details class="more mt-10">
+    <summary>How PVAtlas prepares and ranks guideline sections</summary>
+    <h3 class="sec-h mt-6">Preparation of the guidelines</h3>
+    <div class="steps" id="steps"></div>
+    <h3 class="sec-h mt-10">Ranking for a guideline query</h3>
+    <div class="grid lg:grid-cols-2 gap-5 mb-2">
+      <div class="card">
+        <div class="flex items-center gap-2"><span class="step-n">1</span>
+          <h3 class="text-lg font-semibold">Select the guidelines</h3></div>
+        <p class="text-sm leading-relaxed mt-3">PVAtlas keeps the 10 best guidelines for the
+          query, with at most two versions of one title.</p>
+      </div>
+      <div class="card">
+        <div class="flex items-center gap-2"><span class="step-n">2</span>
+          <h3 class="text-lg font-semibold">Rank their sections</h3></div>
+        <p class="text-sm leading-relaxed mt-3">PVAtlas scores each section by BM25 and by a
+          MedCPT embedding, and the MedCPT cross encoder ranks the sections again.</p>
+      </div>
+    </div>
+  </details>
 </section>
 
 <!-- ──────────────────────────── actions & rules ───────────────────────── -->
 <section id="tab-actions" class="tabpane hidden">
   <div class="pt-10 pb-6 max-w-3xl">
-    <h2 class="text-3xl font-semibold">The action space</h2>
-    <p class="lede mt-3">Each action queries one source and answers with records, never free
-      text.</p>
+    <h2 class="text-3xl font-semibold">The actions</h2>
+    <p class="lede mt-3">An agent acts in PVAtlas through nine query actions and a final answer.
+      Each query action returns records, and each record carries an identifier that the agent
+      attaches to its reasoning steps.</p>
   </div>
 
-  <h3 class="sec-h">The interface</h3>
-  <p class="sec-sub">One turn of an episode, as it goes over the wire. The environment answers
-    every action in the same envelope.</p>
-  <div class="wire mb-12">
+  <h3 class="sec-h">The nine query actions</h3>
+  <p class="sec-sub">Select an action to see its arguments and an example.</p>
+  <div class="console mb-12">
+    <div id="act-rail" class="act-rail"></div>
+    <div id="act-detail" class="act-detail"></div>
+  </div>
+
+  <div class="card mb-12">
+    <div class="card-title">Identifiers of the returned records</div>
+    <p class="text-sm leading-relaxed mt-2">The prefix of an identifier names the kind of
+      record. The <a href="#verifier">verifiers</a> use the identifiers to check each reasoning
+      step.</p>
+    <div id="refids" class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-2"></div>
+  </div>
+
+  <h3 class="sec-h">One query and its returned records</h3>
+  <p class="sec-sub">The agent names the action and its arguments. PVAtlas adds the date of the
+    case and reports how it applied the rules.</p>
+  <div class="wire mb-4">
     <div class="wire-col">
-      <div class="wire-h">The agent emits</div>
+      <div class="wire-h">The agent queries</div>
       <pre class="wire-pre">&lt;tool_call&gt;
 {"name": "search_pv_guideline",
  "arguments": {"query": "ICH E2A seriousness criteria",
                "region": "US"}}
 &lt;/tool_call&gt;</pre>
-      <p class="wire-n">No date anywhere in the call. The agent cannot pass one, and cannot
-        widen the window.</p>
+      <p class="wire-n">The query contains no date. PVAtlas sets the date from the case.</p>
     </div>
     <div class="wire-arrow" aria-hidden="true">&rarr;</div>
     <div class="wire-col">
-      <div class="wire-h">The environment answers</div>
+      <div class="wire-h">PVAtlas returns</div>
       <pre class="wire-pre">&lt;tool_response&gt;
 {"success": true,
  "sections": [{"ref_id": "[G_7]", …}],
@@ -273,183 +274,100 @@
  "num_dropped_after_cutoff": 2,
  "num_undated": 1}
 &lt;/tool_response&gt;</pre>
-      <p class="wire-n">The last four fields are the episode’s bounds, reported back on every
-        answer. An undated guideline is kept and counted, not dropped in silence.</p>
+      <p class="wire-n">The last four fields report the date rule. Here PVAtlas left out two
+        guidelines published after the case.</p>
     </div>
   </div>
+</section>
 
-  <h3 class="sec-h">The nine actions</h3>
-  <p class="sec-sub">What you see below is read from
-    <code class="font-mono text-xs">configs/actions.yaml</code> at build time, so it is the
-    schema the agent is given, not a description of it.</p>
-  <div class="console mb-12">
-    <div id="act-rail" class="act-rail"></div>
-    <div id="act-detail" class="act-detail"></div>
-  </div>
-
-  <div class="card mb-12">
-    <div class="card-title">Identifiers the reward can check</div>
-    <p class="text-sm leading-relaxed mt-2">Every record an action returns carries one, and its
-      prefix says which source it came from. What the check does with them is on the
-      <a href="#verifier">Verifier</a> page.</p>
-    <div id="refids" class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-2"></div>
+<section id="tab-rules" class="tabpane hidden">
+  <div class="pt-10 pb-6 max-w-3xl">
+    <h2 class="text-3xl font-semibold">The rules of each episode</h2>
+    <p class="lede mt-3">Each episode begins with one case. The date and the region of the case limit the
+      records that each query returns. The agent therefore sees only the records that a safety
+      expert in that region could consult at that date, in training and in evaluation.</p>
   </div>
 
   <h3 class="text-2xl font-semibold mb-3">The date rule</h3>
-  <p class="lede mb-4">A reviewer assessing a case in March 2021 could not read a label revised
-    in 2023, and neither can the agent.</p>
+  <p class="lede mb-4">A safety expert who assessed a case in March 2021 could not read a drug
+    label revised in 2023. PVAtlas returns only the records dated before the case.</p>
   <div class="card mb-5 flex justify-center" id="timeline"></div>
-  <p class="lede mb-3">The sources do not share a date field, so every answer says which one the
-    rule landed on:</p>
-  <div class="card !p-0 overflow-hidden mb-4"><table class="w-full text-sm" id="datetable"></table></div>
-  <p class="caption mb-12">A cutoff cannot filter a dictionary; the last two rows say so in the
-    answer, rather than leaving a silence a reader would take for a gate.</p>
-
-  <details class="more mb-12">
-    <summary>Four places a date rule leaks, and how each is closed</summary>
-  <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-5 mt-4">
-    <div class="card"><div class="card-title">The agent never sends the date</div>
-      <p class="text-sm mt-2 leading-relaxed">It belongs to the episode, so it belongs to the
-      client: <code class="font-mono text-xs">PVAtlasClient(…, as_of_date=…)</code> is built once
-      per case and puts the date on every request.</p></div>
-    <div class="card"><div class="card-title">The bound goes into the query</div>
-      <p class="text-sm mt-2 leading-relaxed">A <code class="font-mono text-xs">receivedate</code>
-      or <code class="font-mono text-xs">effective_time</code> range goes to openFDA, so the label
-      in force on the date of the case comes back, not today’s.</p></div>
-    <div class="card"><div class="card-title">The cache is part of the rule</div>
-      <p class="text-sm mt-2 leading-relaxed">A cache keyed without the cutoff undoes the gate with
-      no error anywhere. Both caches in the action layer key on it.</p></div>
-    <div class="card"><div class="card-title">A record that did not exist yet is worse than none</div>
-      <p class="text-sm mt-2 leading-relaxed">An assessment justified by a label published after
-      the case reads as well-grounded. That is the hardest way of being wrong to see.</p></div>
-  </div>
-  </details>
+  <p class="lede mb-3">Each kind of record has its own date, and each returned record states
+    the date that the rule used.</p>
+  <div class="card !p-0 overflow-hidden mb-12"><table class="w-full text-sm" id="datetable"></table></div>
 
   <h3 class="text-2xl font-semibold mb-3">The region rule</h3>
-  <div class="grid lg:grid-cols-2 gap-5">
-    <div>
-      <p class="lede mb-3">Pharmacovigilance rules and clinical guidance apply locally: a reviewer
-        in the United Kingdom follows NICE, one in the United States NCCN and FDA guidance. Each
-        guideline is tagged with one of fourteen regions, and seven regulators have guidelines of
-        their own here.</p>
-      <p class="lede">A regional filter never removes the international standards &mdash; it adds
-        the local ones. The guidelines of the case’s region are kept <strong>together with</strong>
-        the ones tagged global, from ICH, CIOMS and WHO. With no country stated, the search covers
-        all guidelines.</p>
-    </div>
-    <div class="card"><div class="card-title">Why the values come from the index</div>
-      <details class="more mt-2">
-      <summary>A region that does not exist fails silently</summary>
-      <p class="text-sm mt-3 leading-relaxed">The filter matches nothing and the agent is handed
-      ICH and WHO text believing it holds that country’s rules. One hand-written list of 34
-      tokens had 27 with no document behind them, so the values now come from the
-      index.</p></details></div>
-  </div>
+  <p class="lede mb-3 max-w-3xl">Drug safety rules differ between regions. A safety expert in
+    the United Kingdom follows NICE guidance, and a safety expert in the United States follows
+    FDA guidance. Each guideline in PVAtlas carries one of 12 region tags.</p>
+  <p class="lede max-w-3xl">The agent passes the region of the case with each guideline query.
+    PVAtlas then returns the guidelines of that region together with the global guidelines of
+    ICH, CIOMS and WHO. When a case does not state its country, the query searches all
+    guidelines.</p>
 </section>
 
 <!-- ─────────────────────────────── pipeline ───────────────────────────── -->
 <!-- ──────────────────────────── verifier ───────────────────────────── -->
 <section id="tab-verifier" class="tabpane hidden">
   <div class="pt-10 pb-6 max-w-3xl">
-    <h2 class="text-3xl font-semibold">How a reasoning trace is checked</h2>
-    <p class="lede mt-3">An answer here is not prose graded for plausibility. The verifiers
-      make three checks: whether each attached record was <strong>returned</strong> in this
-      episode, whether that record <strong>supports its step</strong>, and how much of the
-      reasoning trace <strong>leads to the answer</strong>.</p>
+    <h2 class="text-3xl font-semibold">The verifiers</h2>
+    <p class="lede mt-3">The verifiers check each reasoning step of an episode. They ask three
+      questions. Was each attached record <strong>returned</strong> in this episode? Does the
+      record <strong>support</strong> its reasoning step? Do the reasoning steps
+      <strong>lead to the answer</strong>? Their scores are the reward from which the agent
+      learns verifiable reasoning.</p>
   </div>
 
   <div class="card !p-3 md:!p-5 mb-5">
-    <div class="card-title !mb-1">Check 1 &mdash; was each attached record returned in this
-      episode?</div>
-    <div class="ver-wrap"><svg id="ver-svg"></svg></div>
-  </div>
-
-  <div class="card !p-3 md:!p-5 mb-5">
-    <div class="card-title !mb-1">Checks 2 and 3 &mdash; does the record support its step, and
-      does the trace lead to the answer?</div>
-    <div class="ver-wrap"><svg id="sc-svg"></svg></div>
-  </div>
-
-  <div class="grid md:grid-cols-3 gap-5 mb-12">
-    <div class="card">
-      <div class="card-title">The identifier is the hinge</div>
-      <p class="text-sm leading-relaxed mt-2">It is derived from the record’s own source
-        keys, not from a counter that restarts each call. The same section keeps the same
-        identifier in every turn of the episode, so two turns cannot collide and a citation
-        cannot be satisfied by accident.</p>
-    </div>
-    <div class="card">
-      <div class="card-title">What the check can decide</div>
-      <p class="text-sm leading-relaxed mt-2">Whether a cited record was returned to this
-        episode, and under which bounds it was served. It does not decide whether the
-        reasoning is sound &mdash; it decides whether the reasoning is <em>attached</em> to
-        something the environment actually produced.</p>
-    </div>
-    <div class="card">
-      <div class="card-title">Why the bounds matter here</div>
-      <p class="text-sm leading-relaxed mt-2">A statement justified by a document published
-        after the episode’s date would read as well-grounded. Because the cutoff is applied
-        before the record is ever returned, such a record is not in the set a citation can
-        name.</p>
-    </div>
-  </div>
-</section>
-
-<section id="tab-pipeline" class="tabpane hidden">
-  <div class="pt-10 pb-6 max-w-3xl">
-    <h2 class="text-3xl font-semibold">Where the work happens</h2>
-    <p class="lede mt-3">This environment does its work at two moments: once offline, when a
-      document enters it, and once per action, when one is answered. The code for both is
-      published; the text it produces is not.</p>
-  </div>
-
-  <h3 class="sec-h">Build time &mdash; a document enters the environment</h3>
-  <p class="sec-sub">Run once over the corpus. Nothing here happens while an episode is
-    running.</p>
-  <div class="steps" id="steps"></div>
-  <p class="caption mt-4 mb-14">Guidance given in a table is guidance: flattening it loses the
-    RUCAM grid outright. HTML tables are kept, <strong>25,665</strong> of them.</p>
-
-  <h3 class="sec-h">Query time &mdash; an action is answered</h3>
-  <p class="sec-sub">Run on every guideline action, between the call and the answer. Two stages,
-    so a passage is always read inside the guideline it belongs to.</p>
-
-  <div class="grid lg:grid-cols-2 gap-5 mb-6">
-    <div class="card">
-      <div class="flex items-center gap-2"><span class="step-n">1</span>
-        <h3 class="text-lg font-semibold">Match the guideline</h3></div>
-      <p class="text-sm leading-relaxed mt-3">The ten best-matching guidelines are kept, at most
-        two versions of any one title, so a document revised five times cannot crowd out the
-        rest.</p>
-      <div class="mt-4" id="w1"></div>
-    </div>
-    <div class="card">
-      <div class="flex items-center gap-2"><span class="step-n">2</span>
-        <h3 class="text-lg font-semibold">Search inside those ten</h3></div>
-      <p class="text-sm leading-relaxed mt-3">BM25 over the section text, with PV synonyms added,
-        plus a MedCPT embedding against the FAISS index. The two are summed, then reranked by the
-        MedCPT cross encoder:</p>
-      <div class="mt-4" id="w2"></div>
-      <p class="text-xs text-muted mt-3">Near-duplicates are removed at a Jaccard threshold of 0.62,
-        and at most four sections come from any one guideline.</p>
+    <div class="fig-wrap">
+      <svg viewBox="0 0 1290 370" role="img" aria-label="Three verifiers. The first checks that each attached record was returned in the episode. The second checks that the record supports its reasoning step. The third checks that the reasoning steps lead to the final answer. Together with the correct answer, their scores form the reward in training."><defs><marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94A3B8"/></marker><marker id="at" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0D9488"/></marker></defs><g transform="translate(0,0)"><rect x="0" y="0" width="330" height="290" rx="16" fill="#fff" stroke="#E2E8F0" stroke-width="1.4"/><text x="20" y="30" font-size="11.5" font-weight="700" fill="#64748B" letter-spacing="1">VERIFIER 1</text><text x="20" y="54" font-size="16" font-weight="700" fill="#0F172A">Record returned</text><text x="20" y="74" font-size="12.5" fill="#64748B">Was each attached record returned?</text><text x="20" y="108" font-size="10.5" fill="#64748B">returned in this episode</text><rect x="20" y="116" width="64" height="24" rx="6" fill="#fff" stroke="#4F46E5" stroke-width="1.4"/><text x="52.0" y="132" font-size="11.5" font-family="ui-monospace,Menlo,monospace" fill="#4F46E5" text-anchor="middle">[G_7]</text><rect x="92" y="116" width="64" height="24" rx="6" fill="#fff" stroke="#4F46E5" stroke-width="1.4"/><text x="124.0" y="132" font-size="11.5" font-family="ui-monospace,Menlo,monospace" fill="#4F46E5" text-anchor="middle">[L_2]</text><rect x="164" y="116" width="64" height="24" rx="6" fill="#fff" stroke="#4F46E5" stroke-width="1.4"/><text x="196.0" y="132" font-size="11.5" font-family="ui-monospace,Menlo,monospace" fill="#4F46E5" text-anchor="middle">[F_4]</text><rect x="20" y="184" width="64" height="24" rx="6" fill="#fff" stroke="#4F46E5" stroke-width="1.4"/><text x="52.0" y="200" font-size="11.5" font-family="ui-monospace,Menlo,monospace" fill="#4F46E5" text-anchor="middle">[L_2]</text><rect x="92" y="184" width="64" height="24" rx="6" fill="#fff" stroke="#4F46E5" stroke-width="1.4"/><text x="124.0" y="200" font-size="11.5" font-family="ui-monospace,Menlo,monospace" fill="#4F46E5" text-anchor="middle">[G_7]</text><rect x="164" y="184" width="64" height="24" rx="6" fill="#fff" stroke="#B45309" stroke-width="1.4" stroke-dasharray="4 3"/><text x="196.0" y="200" font-size="11.5" font-family="ui-monospace,Menlo,monospace" fill="#B45309" text-anchor="middle">[K_9]</text><path d="M52 140V184M124 140V184" stroke="#0D9488" stroke-width="1.4"/><rect x="16" y="166" width="116" height="14" fill="#fff"/><text x="20" y="176" font-size="10.5" fill="#64748B">attached to the steps</text><circle cx="52" cy="228" r="9" fill="#ECFDF5" stroke="#0D9488" stroke-width="1.5"/><path d="M48 228 l3 3 l5 -6" fill="none" stroke="#0D9488" stroke-width="1.8" stroke-linecap="round"/><circle cx="124" cy="228" r="9" fill="#ECFDF5" stroke="#0D9488" stroke-width="1.5"/><path d="M120 228 l3 3 l5 -6" fill="none" stroke="#0D9488" stroke-width="1.8" stroke-linecap="round"/><circle cx="196" cy="228" r="9" fill="#FFFBEB" stroke="#B45309" stroke-width="1.5"/><path d="M192.5 224.5 l7 7 M199.5 224.5 l-7 7" stroke="#B45309" stroke-width="1.8" stroke-linecap="round"/><text x="20" y="268" font-size="12" fill="#0F172A">2 of 3 attached records were returned</text></g><g transform="translate(366,0)"><rect x="0" y="0" width="330" height="290" rx="16" fill="#fff" stroke="#E2E8F0" stroke-width="1.4"/><text x="20" y="30" font-size="11.5" font-weight="700" fill="#64748B" letter-spacing="1">VERIFIER 2</text><text x="20" y="54" font-size="16" font-weight="700" fill="#0F172A">Record supports the step</text><text x="20" y="74" font-size="12.5" fill="#64748B">Does the record support its step?</text><rect x="20" y="104" width="150" height="30" rx="8" fill="#fff" stroke="#E2E8F0" stroke-width="1.4"/><circle cx="36" cy="119" r="9" fill="#0F172A"/><text x="36" y="123" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">1</text><rect x="52" y="115" width="104" height="3.5" rx="2" fill="#CBD5E1"/><rect x="52" y="122" width="62" height="3.5" rx="2" fill="#E2E8F0"/><rect x="196" y="107" width="64" height="24" rx="6" fill="#fff" stroke="#4F46E5" stroke-width="1.4"/><text x="228.0" y="123" font-size="11.5" font-family="ui-monospace,Menlo,monospace" fill="#4F46E5" text-anchor="middle">[L_2]</text><circle cx="290" cy="119" r="9" fill="#ECFDF5" stroke="#0D9488" stroke-width="1.5"/><path d="M286 119 l3 3 l5 -6" fill="none" stroke="#0D9488" stroke-width="1.8" stroke-linecap="round"/><rect x="20" y="150" width="150" height="30" rx="8" fill="#fff" stroke="#E2E8F0" stroke-width="1.4"/><circle cx="36" cy="165" r="9" fill="#0F172A"/><text x="36" y="169" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">2</text><rect x="52" y="161" width="104" height="3.5" rx="2" fill="#CBD5E1"/><rect x="52" y="168" width="62" height="3.5" rx="2" fill="#E2E8F0"/><rect x="196" y="153" width="64" height="24" rx="6" fill="#fff" stroke="#4F46E5" stroke-width="1.4"/><text x="228.0" y="169" font-size="11.5" font-family="ui-monospace,Menlo,monospace" fill="#4F46E5" text-anchor="middle">[G_7]</text><circle cx="290" cy="165" r="9" fill="#ECFDF5" stroke="#0D9488" stroke-width="1.5"/><path d="M286 165 l3 3 l5 -6" fill="none" stroke="#0D9488" stroke-width="1.8" stroke-linecap="round"/><rect x="20" y="196" width="150" height="30" rx="8" fill="#fff" stroke="#E2E8F0" stroke-width="1.4"/><circle cx="36" cy="211" r="9" fill="#0F172A"/><text x="36" y="215" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">3</text><rect x="52" y="207" width="104" height="3.5" rx="2" fill="#CBD5E1"/><rect x="52" y="214" width="62" height="3.5" rx="2" fill="#E2E8F0"/><rect x="196" y="199" width="64" height="24" rx="6" fill="#fff" stroke="#4F46E5" stroke-width="1.4"/><text x="228.0" y="215" font-size="11.5" font-family="ui-monospace,Menlo,monospace" fill="#4F46E5" text-anchor="middle">[F_4]</text><circle cx="290" cy="211" r="9" fill="#FFFBEB" stroke="#B45309" stroke-width="1.5"/><path d="M286.5 207.5 l7 7 M293.5 207.5 l-7 7" stroke="#B45309" stroke-width="1.8" stroke-linecap="round"/><path d="M172 119H194M172 165H194M172 211H194" stroke="#94A3B8" stroke-width="1.3"/><text x="20" y="268" font-size="12" fill="#0F172A">the record states what the step claims</text></g><g transform="translate(732,0)"><rect x="0" y="0" width="330" height="290" rx="16" fill="#fff" stroke="#E2E8F0" stroke-width="1.4"/><text x="20" y="30" font-size="11.5" font-weight="700" fill="#64748B" letter-spacing="1">VERIFIER 3</text><text x="20" y="54" font-size="16" font-weight="700" fill="#0F172A">Steps lead to the answer</text><text x="20" y="74" font-size="12.5" fill="#64748B">Do the steps lead to the answer?</text><rect x="20" y="104" width="110" height="30" rx="8" fill="#fff" stroke="#E2E8F0" stroke-width="1.4"/><circle cx="36" cy="119" r="9" fill="#0F172A"/><text x="36" y="123" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">1</text><rect x="52" y="115" width="64" height="3.5" rx="2" fill="#CBD5E1"/><rect x="52" y="122" width="38" height="3.5" rx="2" fill="#E2E8F0"/><rect x="20" y="150" width="110" height="30" rx="8" fill="#fff" stroke="#E2E8F0" stroke-width="1.4"/><circle cx="36" cy="165" r="9" fill="#0F172A"/><text x="36" y="169" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">2</text><rect x="52" y="161" width="64" height="3.5" rx="2" fill="#CBD5E1"/><rect x="52" y="168" width="38" height="3.5" rx="2" fill="#E2E8F0"/><rect x="20" y="196" width="110" height="30" rx="8" fill="#fff" stroke="#E2E8F0" stroke-width="1.4"/><circle cx="36" cy="211" r="9" fill="#94A3B8"/><text x="36" y="215" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">3</text><rect x="52" y="207" width="64" height="3.5" rx="2" fill="#CBD5E1"/><rect x="52" y="214" width="38" height="3.5" rx="2" fill="#E2E8F0"/><rect x="218" y="140" width="92" height="50" rx="10" fill="#FDF2F5" stroke="#E6C4D0" stroke-width="1.4"/><text x="264" y="162" font-size="11" fill="#9F1239" text-anchor="middle" font-weight="700">final answer</text><text x="264" y="179" font-size="12" fill="#0F172A" text-anchor="middle">option D</text><path d="M132 119 C180 119 180 158 214 160" fill="none" stroke="#0D9488" stroke-width="1.6" marker-end="url(#at)"/><path d="M132 165 H214" stroke="#0D9488" stroke-width="1.6" marker-end="url(#at)"/><path d="M132 211 C180 211 180 176 214 172" fill="none" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="4 3"/><text x="20" y="268" font-size="12" fill="#0F172A">2 of 3 steps support the answer</text></g><path d="M332 145H362M698 145H728" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#ag)"/><path d="M165 292V330H1100M531 292V330M897 292V330" fill="none" stroke="#94A3B8" stroke-width="1.5"/><path d="M1064 330H1096" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#ag)"/><rect x="1100" y="302" width="170" height="56" rx="12" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.5"/><text x="1185" y="325" font-size="13" font-weight="700" fill="#0D9488" text-anchor="middle">reward in training</text><text x="1185" y="344" font-size="11.5" fill="#64748B" text-anchor="middle">with the correct answer</text></svg>
     </div>
   </div>
 
-  <p class="caption mt-5">Sections leave the pipeline each carrying the identifier its citation
-    is checked against and the date the rule was applied to. That is the record an action
-    returns &mdash; see it in the
-    <button class="goact" data-goto="search_pv_guideline">search_pv_guideline</button>
-    console.</p>
+  <p class="caption mb-12 max-w-3xl">PVAtlas applies the date rule and the region rule before
+    it returns a record. A reasoning step therefore cannot attach a record that was published
+    after the case.</p>
 </section>
 
 <!-- ──────────────────────────────── catalogue ─────────────────────────── -->
 <section id="tab-catalogue" class="tabpane hidden">
   <div class="pt-10 pb-5 max-w-3xl">
-    <h2 class="text-3xl font-semibold">Catalogue</h2>
-    <p class="lede mt-3">Every guideline as a citation: search the titles, filter by organization
-      or region, follow a row to the publisher. Bibliographic details only.</p>
+    <h2 class="text-3xl font-semibold">The guidelines</h2>
+    <p class="lede mt-3">PVAtlas contains 4,078 pharmacovigilance and clinical guidelines from 19
+      organizations. This page lists the title, organization, region and year of each
+      guideline, with a link to its publisher.</p>
   </div>
-  <input id="c-q" type="search" placeholder="Search titles…"
+  <div class="card mb-5">
+    <div class="card-title">Issuing organizations</div>
+    <div id="g-orgs" class="mt-3"></div>
+    <p class="text-xs text-muted mt-3 leading-snug">3,984 of the 4,078 guidelines are listed on this page. The guidelines of one more organization are counted in PVAtlas and not listed here.</p>
+  </div>
+  <div class="g-three">
+    <div class="card">
+      <div class="flex items-baseline justify-between flex-wrap gap-2">
+        <div class="card-title !mb-0">Who issued them</div>
+        <div class="flex gap-3 text-xs text-muted items-center">
+          <span class="inline-flex items-center gap-1.5"><i style="width:.5rem;height:.5rem;border-radius:999px;background:#4F46E5;display:inline-block"></i>pharmacovigilance</span>
+          <span class="inline-flex items-center gap-1.5"><i style="width:.5rem;height:.5rem;border-radius:999px;background:#0EA5E9;display:inline-block"></i>clinical</span>
+        </div>
+      </div>
+      <div id="g-who" class="mt-2"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">What they cover</div>
+      <div id="g-cover"></div>
+      <div class="card-title mt-6">Year of publication</div>
+      <div id="ch-year" style="height:150px"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Where they apply</div>
+      <div id="g-where" class="mt-2"></div>
+      <p class="text-xs text-muted mt-3 leading-snug">For each case, PVAtlas returns the guidelines of the region of the case together with the international guidelines.</p>
+    </div>
+  </div>
+
+  <h3 class="sec-h mt-12">Search the guidelines</h3>
+  <input id="c-q" type="search" placeholder="Search the titles…"
          class="w-full md:w-[34rem] px-4 py-3 rounded-xl border border-hairline text-base mb-4"/>
   <div id="c-facets" class="flex flex-wrap gap-2 mb-2"></div>
   <div id="c-count" class="text-sm text-muted mb-3"></div>
@@ -463,7 +381,7 @@
 <!-- ──────────────────────────────── cite ──────────────────────────────── -->
 <section id="tab-cite" class="tabpane hidden">
   <div class="pt-10 pb-6 max-w-3xl">
-    <h2 class="text-3xl font-semibold">Cite &amp; notice</h2>
+    <h2 class="text-3xl font-semibold">Cite</h2>
     <p class="mt-3 leading-relaxed">If you use PVigil, PVAtlas or PVBench, please cite our
       paper.</p>
   </div>
@@ -485,31 +403,25 @@
      <div class="card">
        <div class="card-title">The code</div>
        <div class="cite-links">
-         <a href="https://github.com/mims-harvard/PVAtlas">PVAtlas &mdash; the environment</a>
-         <a href="https://github.com/mims-harvard/PVigil">PVigil &mdash; the agent</a>
+         <a href="https://github.com/mims-harvard/PVAtlas">PVAtlas, the environment</a>
+         <a href="https://github.com/mims-harvard/PVigil">PVigil, the agent</a>
        </div>
        <p class="text-xs text-muted mt-3 leading-relaxed">MIT License, &copy; 2026 Zitnik Lab,
          Harvard Medical School.</p>
      </div>
      <div class="card">
-       <div class="card-title">What is not here</div>
-       <p class="text-sm leading-relaxed mt-2">The processed corpus is not released, and this
-         site has no endpoint an agent could query. The guideline text stays with the bodies
-         that issued it; MedDRA and UMLS are licensed and come from the MSSO and the NLM.</p>
+       <div class="card-title">Availability</div>
+       <p class="text-sm leading-relaxed mt-2">The PVAtlas environment and its query server are available on GitHub. The text of each guideline stays with its publisher. MedDRA and UMLS require licenses from the MSSO and the NLM.</p>
      </div>
-     <p class="text-xs text-muted leading-relaxed">PVAtlas is research software: not a medical
-       device, and not validated for use in drug safety practice.</p>
+     <p class="text-xs text-muted leading-relaxed">PVAtlas is research software. It is not a medical
+       device and it is not validated for use in drug safety practice.</p>
    </aside>
   </div>
 </section>
 
 </main>
 
-<footer class="border-t border-hairline bg-white/60">
-  <div class="max-w-[1500px] mx-auto px-5 md:px-8 py-6 text-xs text-muted">
-    PVAtlas is an academic research project &copy; 2026 Zitnik Lab &middot; Harvard Medical School
-  </div>
-</footer>
+<footer class="pvfoot"><div class="pvfoot-in">PVAtlas is an academic research project &copy; 2026 Zitnik Lab &middot; Harvard Medical School</div></footer>
 
 <script src="assets/app.js"></script>
 <script src="assets/anim.js"></script>

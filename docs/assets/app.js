@@ -30,11 +30,13 @@
     '<rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>';
 
   /* ── tabs ───────────────────────────────────────────────────────────── */
-  var TABS = ['overview', 'records', 'actions', 'verifier', 'pipeline', 'catalogue', 'cite'];
+  var TABS = ['overview', 'records', 'actions', 'rules', 'verifier', 'catalogue', 'cite'];
+  var ALIAS = { pipeline: 'records', guidelines: 'catalogue', verifiers: 'verifier' };
   function resizeCharts() { Object.keys(ECH).forEach(function (k) { ECH[k].resize(); }); }
   window.addEventListener('resize', resizeCharts);
 
   function show(name) {
+    if (ALIAS[name]) name = ALIAS[name];
     if (TABS.indexOf(name) < 0) name = 'overview';
     $$('.tabpane').forEach(function (p) { p.classList.toggle('hidden', p.id !== 'tab-' + name); });
     $$('#tabs .tab-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === name); });
@@ -113,17 +115,17 @@
   function overview(S) {
     var cells = [
       ['Guidelines', fmt(S.corpus_as_measured.guidelines),
-       'from ' + S.corpus_as_measured.organizations + ' organizations, in 14 regions'],
-      ['Sections', '299,850', '146,956 marked useful for pharmacovigilance'],
-      ['Case reports', '1.1M+', 'from over 200 countries and territories'],
-      ['Query actions', '9', 'every one bound by the date of the case'],
-      ['Drug associations', '1,255,810', 'over 11,436 drugs and 2,103 diseases'],
-      ['MedDRA codes', '91,317', 'with the chain from each term to its SOC']
+       'from ' + S.corpus_as_measured.organizations + ' organizations, with 12 region tags'],
+      ['Guideline sections', '299,850', '146,956 with clinical or safety content'],
+      ['ICSRs', '1.1M+', 'from over 200 countries and territories'],
+      ['Query actions', '9', 'each limited by the date and region of the case'],
+      ['Drug associations', '1,255,810', 'for 11,436 drugs and 2,103 diseases'],
+      ['MedDRA codes', '91,317', 'from each term to its system organ class']
     ];
     var hs = $('#hero-sub');
     if (hs) {
       hs.innerHTML = fmt(S.corpus_as_measured.guidelines) + ' guidelines &middot; ' +
-        fmt(S.corpus_as_measured.organizations) + ' publishing organizations &middot; ' +
+        fmt(S.corpus_as_measured.organizations) + ' organizations &middot; more than 1.1 million ICSRs &middot; ' +
         'nine query actions';
     }
 
@@ -136,84 +138,66 @@
              '<div class="text-xs text-muted mt-1 leading-snug">' + esc(c[2]) + '</div></div>';
     }).join('');
 
-    /* The split the corpus is built on, as a ring: 550 of the 4,078 documents
-       are pharmacovigilance guidance, and the rest is clinical guidance kept
-       so an event can be weighed against the disease. */
+    /* The guidelines page. Organizations are grouped as the paper names them,
+       international, regional and national. Three plain panels follow: who
+       issued the guidelines, what they cover and where they apply. */
     var pv = S.pv_guidelines || 0, cl = S.clinical_guidelines || 0, tot = pv + cl;
-    chart('#ch-split', {
-      tooltip: { trigger: 'item', formatter: function (p0) {
-        return p0.name + '<br/>' + fmt(p0.value) + ' (' + p0.percent + '%)'; } },
-      /* The ring sits in a 248px inset, so a legend at its side lands on the
-         centre number. It goes underneath instead. */
-      legend: {
-        orient: 'horizontal', bottom: 0, left: 'center', itemGap: 14, icon: 'circle',
-        itemWidth: 8, itemHeight: 8,
-        textStyle: { fontFamily: 'Inter', fontSize: 10.5, color: '#475569' },
-        formatter: function (name) {
-          var v = name === 'Pharmacovigilance' ? pv : cl;
-          return name + '  ' + fmt(v);
-        }
-      },
-      series: [{
-        type: 'pie', radius: ['52%', '74%'], center: ['50%', '42%'],
-        avoidLabelOverlap: false, label: { show: false }, labelLine: { show: false },
-        itemStyle: { borderColor: '#fff', borderWidth: 2 },
-        data: [{ value: pv, name: 'Pharmacovigilance', itemStyle: { color: '#4F46E5' } },
-               { value: cl, name: 'Clinical', itemStyle: { color: '#0EA5E9' } }]
-      }],
-      graphic: [
-        { type: 'text', left: 'center', top: '34%', style: {
-            text: fmt(tot), fontSize: 19, fontWeight: 600, fill: '#0F172A',
-            fontFamily: 'Inter', textAlign: 'center' } }
-      ]
-    });
-
-    /* One stacked bar instead of a bar and a donut: the same two numbers, in
-       the place where they say something -- which organizations write
-       pharmacovigilance guidance and which write clinical guidance. */
     var split = S.by_organization_pv || {};
-    var orgs = Object.keys(split).slice(0, 13);
-    chart('#ch-org', {
-      grid: { left: 86, right: 48, top: 10, bottom: 26 },
-      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: fmt },
-      xAxis: { type: 'value', axisLine: { show: false }, axisLabel: AX.axisLabel,
-               splitLine: AX.splitLine },
-      yAxis: { type: 'category', data: orgs, inverse: true, axisTick: { show: false },
-               axisLine: AX.axisLine, axisLabel: { color: '#475569', fontSize: 11 } },
-      series: [
-        { name: 'Pharmacovigilance', type: 'bar', stack: 'g', barMaxWidth: 15,
-          itemStyle: { color: '#4F46E5' },
-          data: orgs.map(function (o) { return split[o][0]; }) },
-        { name: 'Clinical', type: 'bar', stack: 'g', barMaxWidth: 15,
-          itemStyle: { color: '#0EA5E9', borderRadius: [0, 3, 3, 0] },
-          data: orgs.map(function (o) { return split[o][1]; }),
-          label: { show: true, position: 'right', fontSize: 10, color: '#64748B',
-                   formatter: function (p) {
-                     var o = orgs[p.dataIndex];
-                     return fmt(split[o][0] + split[o][1]); } } }]
-    });
+    var C_PV = '#4F46E5', C_CL = '#0EA5E9', C_REG = '#7C3AED';
+    var ORG_GROUPS = [
+      ['International', C_CL, [['WHO'], ['ICH'], ['CIOMS'], ['KDIGO']]],
+      ['Regional', C_REG, [['ESMO', 'Europe'], ['EMA', 'European Union']]],
+      ['National', C_PV, [['NICE', 'United Kingdom'], ['USPSTF', 'United States'], ['NIH', 'United States'],
+        ['JCQHC', 'Japan'], ['FDA', 'United States'], ['AAFP', 'United States'], ['TGA', 'Australia'],
+        ['MHRA', 'United Kingdom'], ['APA', 'United States'], ['NMPA', 'China'], ['PPB_KE', 'Kenya'],
+        ['PMDA', 'Japan']]]
+    ];
+    var ORG_NAME = { PPB_KE: 'PPB' };
+    function orgTotal(o) { return split[o] ? split[o][0] + split[o][1] : 0; }
+    var og = $('#g-orgs');
+    if (og) og.innerHTML = ORG_GROUPS.map(function (g) {
+      var items = g[2].filter(function (o) { return split[o[0]]; });
+      var sum = items.reduce(function (acc, o) { return acc + orgTotal(o[0]); }, 0);
+      return '<div class="og-row"><div class="og-head"><div class="og-name">' + g[0] + '</div>' +
+        '<div class="og-sub">' + items.length + ' organizations &middot; ' + fmt(sum) + ' guidelines</div></div>' +
+        '<div class="og-chips">' + items.map(function (o) {
+          return '<span class="og-chip" style="border-color:' + g[1] + '">' +
+            '<i style="background:' + g[1] + '"></i><b>' + esc(ORG_NAME[o[0]] || o[0]) + '</b>' +
+            (o[1] ? '<em>' + esc(o[1]) + '</em>' : '') + '<span>' + fmt(orgTotal(o[0])) + '</span></span>';
+        }).join('') + '</div></div>';
+    }).join('');
 
-    /* Regions are a list of twelve short labels; a chart of them is a bar
-       chart of a legend. Chips carry the same information in a quarter of
-       the space. */
+    function hbar(label, parts, max, total) {
+      return '<div class="hb-row" title="' + esc(label) + ': ' + fmt(total) + '"><div class="hb-l">' + esc(label) +
+        '</div><div class="hb-t">' + parts.map(function (q) {
+          return q[0] > 0 ? '<i style="width:' + Math.max(q[0] / max * 100, 0.6).toFixed(2) + '%;background:' + q[1] + '"></i>' : '';
+        }).join('') + '<span>' + fmt(total) + '</span></div></div>';
+    }
+    var okeys = Object.keys(split).sort(function (x, y) { return orgTotal(y) - orgTotal(x); });
+    var top = okeys.slice(0, 6), rest = okeys.slice(6);
+    var omax = orgTotal(top[0]);
+    var rp = rest.reduce(function (acc, o) { return acc + split[o][0]; }, 0);
+    var rc = rest.reduce(function (acc, o) { return acc + split[o][1]; }, 0);
+    var gw = $('#g-who');
+    if (gw) gw.innerHTML = top.map(function (o) {
+      return hbar(ORG_NAME[o] || o, [[split[o][0], C_PV], [split[o][1], C_CL]], omax, orgTotal(o));
+    }).join('') + hbar(rest.length + ' more organizations', [[rp, C_PV], [rc, C_CL]], omax, rp + rc);
+
+    var gc = $('#g-cover');
+    if (gc) gc.innerHTML = '<div class="cv-bar"><i style="width:' + (pv / tot * 100).toFixed(2) + '%;background:' + C_PV +
+      '"></i><i style="width:' + (cl / tot * 100).toFixed(2) + '%;background:' + C_CL + '"></i></div>' +
+      '<div class="cv-leg"><span><i style="background:' + C_PV + '"></i>Pharmacovigilance <b>' + fmt(pv) + '</b></span>' +
+      '<span><i style="background:' + C_CL + '"></i>Clinical <b>' + fmt(cl) + '</b></span></div>';
+
+    var RNAME = { UK: 'United Kingdom', ALL: 'International', US: 'United States' };
     var rkeys = Object.keys(S.by_region);
-    var rtot = rkeys.reduce(function (a, k) { return a + S.by_region[k]; }, 0);
-    var TOP = 12, head = rkeys.slice(0, TOP);
-    var tail = rkeys.slice(TOP).reduce(function (a, k) { return a + S.by_region[k]; }, 0);
-    $('#regchips').innerHTML = head.map(function (k, i) {
-      return '<span class="facet" style="cursor:default">' +
-        '<i style="width:.5rem;height:.5rem;border-radius:999px;display:inline-block;background:' +
-        PAL[i % PAL.length] + '"></i>' + esc(k) +
-        '<span style="color:var(--muted);font-variant-numeric:tabular-nums">' +
-        fmt(S.by_region[k]) + '</span></span>';
-    }).join('') +
-      (tail ? '<span class="facet" style="cursor:default;color:var(--muted)">' +
-              (rkeys.length - TOP) + ' smaller regions<span style="font-variant-numeric:tabular-nums">' +
-              fmt(tail) + '</span></span>' : '') +
-      '<p class="text-xs text-muted mt-2 w-full leading-snug">' + fmt(rtot) +
-      ' guidelines carry a region. A query keeps the region of the case together with the ' +
-      'global bodies, so the filter adds the local rules rather than removing the ' +
-      'international ones.</p>';
+    var rhead = rkeys.slice(0, 7);
+    var rtail = rkeys.slice(7).reduce(function (acc, k) { return acc + S.by_region[k]; }, 0);
+    var rmax = S.by_region[rhead[0]];
+    var gr = $('#g-where');
+    if (gr) gr.innerHTML = rhead.map(function (k) {
+      return hbar(RNAME[k] || k, [[S.by_region[k], C_REG]], rmax, S.by_region[k]);
+    }).join('') + (rtail ? hbar('Other regions', [[rtail, C_REG]], rmax, rtail) : '');
 
     var yrs = Object.keys(S.by_year).filter(function (y) { return +y >= 1990 && +y <= 2025; }).sort();
     chart('#ch-year', {
@@ -239,68 +223,64 @@
 
   /* ── records ────────────────────────────────────────────────────────── */
   var RECORDS = [
-    { name: 'Guidelines', live: 'fixed snapshot, local index', color: '#4F46E5',
+    { name: 'Guidelines', live: 'fixed index', color: '#4F46E5',
       ref: '[G_\u2026]', acts: ['search_pv_guideline', 'search_clinical_guideline'],
       n: '4,078', unit: 'guidelines from 19 organizations',
-      rows: [['Parsed sections', '299,850'], ['Marked useful', '146,956'],
-             ['Recovered in a second pass', '2,323'], ['Tables kept', '25,665'],
-             ['Regions', '14'], ['Regulators with their own', '7']],
-      body: 'Tagged by the region where it applies. ICH, CIOMS and WHO are global, and kept ' +
-            'for every case.',
+      rows: [['Sections', '299,850'], ['With clinical or safety content', '146,956'],
+             ['Tables kept', '25,665'],
+             ['Region tags', '12'], ['Organizations', '19']],
+      body: 'Each guideline carries the tag of the region in which it applies. The guidelines ' +
+            'of ICH, CIOMS and WHO are global and are returned for every case.',
       when: 'publication year of the guideline', dated: true,
-      nope: 'The text belongs to the body that issued it. The pipeline is published; no ' +
-            'guideline text, section, outline or index built from one.' },
+      nope: 'The text of each guideline stays with its publisher.' },
     { name: 'Drug labels', live: 'queried live', color: '#0EA5E9',
       ref: '[L_\u2026]', acts: ['search_drug_label'],
-      n: '3', unit: 'label sources, queried during the episode',
+      n: '3', unit: 'sources of drug labels',
       rows: [['openFDA', 'FDA Structured Product Labeling'],
              ['DailyMed', 'the original SPL files'],
              ['EMA', 'summaries of product characteristics']],
-      body: 'The prescribing information decides whether a reaction is expected. Names are ' +
-            'normalized to one ingredient through RxNav and RxNorm, since a case may name a ' +
-            'brand, a salt form or a non-English spelling.',
-      when: 'effective date of the version in force on the date of the case', dated: true },
-    { name: 'Case safety reports', live: 'live, and one private corpus', color: '#8B5CF6',
+      body: 'The drug label states whether an adverse drug reaction is expected. PVAtlas ' +
+            'maps brand names and salt forms to one ingredient through RxNorm.',
+      when: 'effective date of the label version in force at the date of the case', dated: true },
+    { name: 'ICSRs', live: 'queried live, and one private index', color: '#8B5CF6',
       ref: '[F_\u2026]', acts: ['search_faers_signal'],
-      n: '1.1M+', unit: 'reports from over 200 countries',
+      n: '1.1M+', unit: 'cases from over 200 countries and territories',
       rows: [['FAERS, through openFDA', '~28M since 2004'],
-             ['Marketing authorization holder', '4.5M, 2000–2022'],
+             ['Marketing authorization holder', '1.1M+ cases, 2000 to 2022'],
              ['Counts returned', 'N, n_drug, n_AE, n_drug,AE']],
-      body: 'A FAERS query returns the four counts disproportionality analysis needs. The ' +
-            'holder’s database records far more per case: the suspected and concomitant drugs, ' +
-            'the outcomes at follow-up and the reporter’s narrative.',
+      body: 'A FAERS query returns the four counts that disproportionality analysis needs. ' +
+            'The cases of the marketing authorization holder include the suspected and ' +
+            'concomitant drugs, the outcomes and the case narrative.',
       when: 'receipt date of the report', dated: true,
-      nope: 'Private, held under a data use agreement. Nothing derived from it is in this ' +
-            'repository.' },
-    { name: 'MedDRA', live: 'fixed snapshot, one version', color: '#14B8A6',
+      nope: 'The cases of the marketing authorization holder are confidential and are not released.' },
+    { name: 'MedDRA', live: 'one fixed version', color: '#14B8A6',
       ref: '[M_\u2026]', acts: ['lookup_meddra_code'],
       n: '91,317', unit: 'distinct MedDRA codes, through UMLS',
       rows: [['Preferred terms', '26,641'], ['Lowest level terms', '79,661'],
              ['High level terms', '1,738'], ['High level group terms', '337'],
              ['System organ classes', '27'], ['Standardised queries', '230']],
-      body: 'The full chain from each preferred term upward, with the siblings under each high ' +
-            'level term. Counts of terms, not of codes.',
-      when: 'nothing: a dictionary has no per-record date, and the answer says so', dated: false,
-      nope: 'MedDRA and UMLS are licensed. Obtain them from the MSSO and the NLM directly.' },
-    { name: 'Drug safety associations', live: 'fixed snapshot', color: '#F59E0B',
+      body: 'PVAtlas returns the hierarchy of each preferred term up to its system organ class.',
+      when: 'no date, because a dictionary has one version', dated: false,
+      nope: 'MedDRA and UMLS require licenses from the MSSO and the NLM.' },
+    { name: 'Drug safety associations', live: 'one fixed version', color: '#F59E0B',
       ref: '[K_\u2026]', acts: ['search_drug_adverse_effects', 'search_drug_interactions',
                             'search_drug_class_safety'],
-      n: '1,255,810', unit: 'associations in the curated graph',
+      n: '1,255,810', unit: 'associations in the drug safety graph',
       rows: [['Drug–drug', '1,176,039'], ['Drug–disease', '68,853'],
              ['Drug–phenotype', '10,918'], ['Drugs', '11,436'],
              ['Diseases', '2,103'], ['Phenotypes', '501']],
-      body: 'From a curated biomedical knowledge graph — DrugBank, the EMA, the Gene Ontology, ' +
-            'the Human Phenotype Ontology, KEGG — normalized to standard identifiers.',
-      when: 'nothing. One graph snapshot, with no per-record date', dated: false },
-    { name: 'Drug pharmacology', live: 'fixed snapshot', color: '#F43F5E',
+      body: 'The associations come from DrugBank, the EMA, the Gene Ontology, the Human ' +
+            'Phenotype Ontology and KEGG, and they use standard identifiers.',
+      when: 'no date, because the graph has one version', dated: false },
+    { name: 'Drug pharmacology', live: 'one fixed version', color: '#F43F5E',
       ref: '[L_\u2026] [K_\u2026]', acts: ['lookup_drug_pharmacology'],
       n: '13,116', unit: 'drugs with their mechanism',
       rows: [['Linked to', 'targets and interacting proteins'],
              ['And to', 'processes, functions, pathways'],
              ['And to', 'tissues, organs, diseases, phenotypes']],
-      body: 'The mechanistic half of a causality argument: what the drug acts on, and what that ' +
-            'target takes part in.',
-      when: 'nothing. One graph snapshot, with no per-record date', dated: false }
+      body: 'The targets of each drug and the pathways of these targets inform the ' +
+            'assessment of causality.',
+      when: 'no date, because the graph has one version', dated: false }
   ];
 
   /* The front page's search is the catalogue's search, reached early. The
@@ -361,40 +341,40 @@
      'Causality criteria, seriousness and expectedness, expedited reporting timelines, RUCAM and DILI scoring, signal detection, MedDRA coding.',
      'publication year of the guideline', true],
     ['Guidelines', '#4F46E5', 'search_clinical_guideline', '[G_…]',
-     'Disease-management guidance, for when the question is whether the care in the case was what the condition calls for.',
+     'Clinical guidance on the management of the disease in the case.',
      'publication year of the guideline', true],
-    ['Drug records', '#0EA5E9', 'search_drug_label', '[L_…]',
-     'Adverse reactions, interactions, contraindications, boxed warnings, use in pregnancy and in children. Authoritative for whether a reaction is listed.',
+    ['Drug profiles', '#0EA5E9', 'search_drug_label', '[L_…]',
+     'Adverse reactions, interactions, contraindications, boxed warnings, use in pregnancy and in children. The label states whether a reaction is expected.',
      'effective date of the version in force on the date of the case', true],
-    ['Drug records', '#0EA5E9', 'lookup_drug_pharmacology', '[L_…] [K_…]',
-     'Targets, pathways, tissues and processes, for the mechanistic half of a causality argument.',
-     'nothing: one graph snapshot, no per-record date', false],
-    ['Drug records', '#0EA5E9', 'search_drug_adverse_effects', '[K_…]',
-     'Known drug-event associations beyond the label, from the curated graph.',
-     'nothing: one graph snapshot, no per-record date', false],
-    ['Drug records', '#0EA5E9', 'search_drug_interactions', '[K_…]',
-     'Interactions between a suspect drug and the concomitant medication of the case.',
-     'nothing in the graph; a label passage returned alongside it is bounded by its effective date', false],
-    ['Drug records', '#0EA5E9', 'search_drug_class_safety', '[K_…]',
-     'Whether the same reaction is reported for other drugs of the class — a class effect, or a drug-specific one.',
-     'nothing: one graph snapshot, no per-record date', false],
-    ['Case reports', '#8B5CF6', 'search_faers_signal', '[F_…]',
+    ['Drug profiles', '#0EA5E9', 'lookup_drug_pharmacology', '[L_…] [K_…]',
+     'Targets, pathways, tissues and processes of a drug, which inform the assessment of causality.',
+     'no date, because the graph has one version', false],
+    ['Drug profiles', '#0EA5E9', 'search_drug_adverse_effects', '[K_…]',
+     'Known associations between a drug and adverse events, from the drug safety graph.',
+     'no date, because the graph has one version', false],
+    ['Drug profiles', '#0EA5E9', 'search_drug_interactions', '[K_…]',
+     'Interactions between a suspected drug and the concomitant drugs of the case.',
+     'no date for the graph, and the effective date for a returned label section', false],
+    ['Drug profiles', '#0EA5E9', 'search_drug_class_safety', '[K_…]',
+     'Reports of the same reaction for other drugs of the class.',
+     'no date, because the graph has one version', false],
+    ['ICSRs', '#8B5CF6', 'search_faers_signal', '[F_…]',
      'FAERS through openFDA: reactions, and the four counts from which PRR, ROR and IC follow.',
-     'receipt date of the report, so the counts are those a reviewer would have seen', true],
+     'receipt date of the report', true],
     ['Coding', '#14B8A6', 'lookup_meddra_code', '[M_…]',
      'The chain for a term: preferred term, high level term and group, system organ class.',
-     'nothing: a dictionary at one version, and the answer says so', false]
+     'no date, because a dictionary has one version', false]
   ];
   var REFIDS = [['[G_…]', 'a guideline section'], ['[L_…]', 'a drug label section'],
                 ['[K_…]', 'a node or relation of the graph'], ['[F_…]', 'a FAERS result'],
                 ['[M_…]', 'a MedDRA term']];
   var DATES = [
     ['FAERS', 'receipt date of the report', 0],
-    ['Marketing authorization holder reports', 'receipt date of the report', 0],
+    ['Cases of the marketing authorization holder', 'receipt date of the case', 0],
     ['Drug labels', 'effective date of the label version', 0],
     ['Guidelines', 'publication year of the guideline', 0],
-    ['MedDRA', 'nothing: a dictionary at one version, with no per-record date', 1],
-    ['The drug safety and pharmacology graph', 'nothing: one fixed snapshot', 1]
+    ['MedDRA', 'no date, because a dictionary has one version', 1],
+    ['Drug safety graph', 'no date, because the graph has one version', 1]
   ];
 
   /* data/actions.json, keyed by name. Written by scripts/build_site_data.py
@@ -424,7 +404,7 @@
         '<code class="d-name">' + esc(name) + '</code>' +
         '<span class="act-badge">' + esc(a[3]) + '</span>' +
         '<span class="act-when ' + (a[6] ? 'dated' : 'undated') + '">' +
-        (a[6] ? 'dated' : 'no date field') + '</span></div>' +
+        (a[6] ? 'dated' : 'no date') + '</span></div>' +
       '<p class="d-lead">' + esc(sc.description.lead || a[4]) + '</p>' +
 
       '<div class="d-sec">Parameters</div>' +
@@ -436,13 +416,13 @@
           '<div class="p-d">' + esc(p0.description) + '</div>');
       }).join('') + '</div>' +
       (sc.params.some(function (p0) { return p0.required; })
-        ? '<p class="d-note">* required. No action takes a date: the environment sets it.</p>'
+        ? '<p class="d-note">* required. PVAtlas sets the date from the case.</p>'
         : '') +
 
       '<div class="d-grid">' +
-        '<div><div class="d-sec">Call</div><pre class="wire-pre">{"name": "' + esc(name) +
+        '<div><div class="d-sec">Query</div><pre class="wire-pre">{"name": "' + esc(name) +
           '",\n "arguments": {\n' + esc(args) + '\n }}</pre></div>' +
-        '<div><div class="d-sec">Answer</div><pre class="wire-pre">' + esc(ret) + '</pre></div>' +
+        '<div><div class="d-sec">Returned records</div><pre class="wire-pre">' + esc(ret) + '</pre></div>' +
       '</div>' +
 
       (sc.description.blocks.length
@@ -519,7 +499,7 @@
     }).join('') + '</tbody>';
 
     $('#timeline').innerHTML =
-      '<svg viewBox="0 0 900 190" width="100%" style="max-width:860px" role="img" aria-label="Records dated on or before the case are returned; later records are not.">' +
+      '<svg viewBox="0 0 900 190" width="100%" style="max-width:860px" role="img" aria-label="PVAtlas returns the records dated before the case and leaves out later records.">' +
       '<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">' +
       '<path d="M0 0 L8 4 L0 8 z" fill="#CBD5E1"></path></marker></defs>' +
       '<line x1="40" y1="118" x2="860" y2="118" stroke="#CBD5E1" stroke-width="1.6" marker-end="url(#ar)"></line>' +
@@ -540,29 +520,17 @@
   /* ── pipeline ───────────────────────────────────────────────────────── */
   var STEPS = [
     ['Parse', 'PDF → Markdown → section tree',
-     'Markdown loses heading levels, so the section tree is rebuilt while parsing. HTML ' +
-     'tables are kept.',
+     'PVAtlas converts each guideline to Markdown and rebuilds its section tree. Tables ' +
+     'are kept.',
      [['Guidelines', '4,078'], ['Sections', '299,850'], ['Tables', '25,665']]],
-    ['Mark', 'useful, or not — nothing deleted',
-     'An LLM decides whether a section carries clinical or safety content, rather than a ' +
-     'table of contents, a reference list or a version note. A second pass recovers PV ' +
-     'sections the first missed, by title.',
-     [['Marked useful', '146,956'], ['Recovered in pass 2', '2,323'], ['Deleted', 'nothing']]],
+    ['Mark', 'sections with clinical or safety content',
+     'An LLM marks each section that carries clinical or safety content. Tables of ' +
+     'contents and reference lists stay unmarked, and no section is deleted.',
+     [['Marked', '146,956'], ['Found in a second pass', '2,323'], ['Deleted', '0']]],
     ['Index', 'MedCPT embeddings in FAISS',
-     'Every section is embedded with MedCPT and stored in FAISS. The usefulness mark is ' +
-     'applied at query time, not at build time.',
+     'PVAtlas embeds every section with MedCPT and stores the embeddings in FAISS.',
      [['Embedded', 'all 299,850'], ['Encoder', 'MedCPT'], ['Index', 'FAISS']]]
   ];
-  /* Each weight gets the one line that says what it scores. A bare number
-     tells a reader the ranking is tuned, not what it is tuned on. */
-  var W1 = [['Guideline description', 0.5, 'the query against what the guideline covers'],
-            ['Activity relevance', 0.4, 'whether the guideline fits the assessment task'],
-            ['Keyword match', 0.3, 'literal terms the query and the guideline share'],
-            ['Title match', 0.2, 'the query against the title of the document']];
-  var W2 = [['Cross encoder', 0.8, 'MedCPT, reading query and section together'],
-            ['Dense (MedCPT)', 0.15, 'embedding similarity, through FAISS'],
-            ['BM25', 0.05, 'term overlap with the section text']];
-
   /* Same visual language as the verifier scores, so a reader who has seen one
      weighted list on this site can read the other without relearning it. */
   function weights(id, rows, color) {
@@ -589,8 +557,6 @@
           return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') +
         '</dl></div></div>';
     }).join('');
-    weights('#w1', W1, '#4F46E5');
-    weights('#w2', W2, '#0EA5E9');
   }
 
   /* ── catalogue ──────────────────────────────────────────────────────── */
