@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use PVigil, PVAtlas or PVBench, please cite our paper."
-title: "PVAtlas: a global pharmacovigilance environment an agent can act in"
+title: "PVAtlas, a global drug safety environment"
 abstract: >-
   PVAtlas brings the records a drug safety reviewer consults into one
   environment an agent can act in: guidelines, drug labels, case safety
@@ -23,7 +23,7 @@ keywords:
   - evidence grounding
 preferred-citation:
   type: article
-  title: "An AI agent for assessing case safety reports worldwide"
+  title: "An AI agent with verifiable reasoning for global monitoring of drug safety"
   year: 2026
   notes: "Preprint. Venue and identifiers to be added on publication."
   authors:

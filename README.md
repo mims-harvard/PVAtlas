@@ -1,6 +1,6 @@
 # PVAtlas
 
-**A global pharmacovigilance environment an agent can act in**
+**A global drug safety environment**
 
 [![Website](https://img.shields.io/badge/Website-PVAtlas-2ea44f)](https://mims-harvard.github.io/PVAtlas/)
 [![Arxiv](https://img.shields.io/badge/Arxiv-paper-red)](#)
@@ -186,7 +186,7 @@ Build your own index from your own copies of the sources with `scripts/`.
 
 ```bibtex
 @article{su2026pvigil,
-  title   = {An AI agent for assessing case safety reports worldwide},
+  title   = {An AI agent with verifiable reasoning for global monitoring of drug safety},
   author  = {Su, Xiaorui and Dai, Michelle and Painter, Jeffery L. and Jin, Ying
              and Powell, Gregory E. and Ramcharran, Darmendra and Kara, Vijay
              and Bate, Andrew and Zitnik, Marinka},
