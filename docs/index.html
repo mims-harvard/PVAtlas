@@ -198,6 +198,39 @@
 
   <div id="record-cards" class="grid md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
 
+  <div class="card mt-8" id="record-sources">
+    <div class="card-title">Where the records come from</div>
+    <p class="text-sm text-muted mt-1 max-w-3xl">Each kind of record has named sources. Live sources are queried during each episode, and fixed sources are one version that PVAtlas holds.</p>
+    <div style="overflow-x:auto">
+    <table class="text-sm leading-relaxed mt-4" style="width:100%;border-collapse:collapse;min-width:640px">
+      <thead><tr style="text-align:left;border-bottom:1px solid #E2E8F0">
+        <th style="padding:.4rem .8rem .4rem 0">Records</th>
+        <th style="padding:.4rem .8rem .4rem 0">Source</th>
+        <th style="padding:.4rem 0">Version or access</th></tr></thead>
+      <tbody>
+      <tr style="border-bottom:1px solid #F1F5F9"><td style="padding:.55rem .8rem .55rem 0;vertical-align:top;font-weight:600">Guidelines</td>
+        <td style="padding:.55rem .8rem .55rem 0;vertical-align:top">4,078 guidelines from 19 regulators, international bodies and clinical societies, such as ICH, CIOMS, WHO, EMA, FDA, MHRA, NICE and NCCN. <a href="#catalogue">See the list</a>.</td>
+        <td style="padding:.55rem 0;vertical-align:top">Fixed index. Each guideline was collected as a PDF file and converted to Markdown with <a href="https://github.com/opendatalab/MinerU" target="_blank" rel="noopener">MinerU</a>.</td></tr>
+      <tr style="border-bottom:1px solid #F1F5F9"><td style="padding:.55rem .8rem .55rem 0;vertical-align:top;font-weight:600">Drug labels</td>
+        <td style="padding:.55rem .8rem .55rem 0;vertical-align:top"><a href="https://open.fda.gov/" target="_blank" rel="noopener">openFDA</a> (<code>api.fda.gov/drug/label.json</code>) for the United States, <a href="https://dailymed.nlm.nih.gov/" target="_blank" rel="noopener">DailyMed</a> for the original SPL files, and the summaries of product characteristics in the <a href="https://www.ema.europa.eu/en/medicines" target="_blank" rel="noopener">EMA</a> European public assessment reports. Drug names are mapped to one ingredient with <a href="https://www.nlm.nih.gov/research/umls/rxnorm/" target="_blank" rel="noopener">RxNorm</a>.</td>
+        <td style="padding:.55rem 0;vertical-align:top">Queried live. Each query returns only the label in effect before the date of the case.</td></tr>
+      <tr style="border-bottom:1px solid #F1F5F9"><td style="padding:.55rem .8rem .55rem 0;vertical-align:top;font-weight:600">ICSRs</td>
+        <td style="padding:.55rem .8rem .55rem 0;vertical-align:top"><a href="https://fis.fda.gov/sense/app/95239e26-e0be-42d9-a960-9a5f7f1c25ee/sheet/7a47a261-d58b-4203-a8aa-6d3021737452/state/analysis" target="_blank" rel="noopener">FAERS</a>, through the <a href="https://open.fda.gov/" target="_blank" rel="noopener">openFDA</a> Drug Event API (<code>api.fda.gov/drug/event.json</code>), and the safety database of one marketing authorization holder.</td>
+        <td style="padding:.55rem 0;vertical-align:top">FAERS is queried live. The database of the marketing authorization holder is private and is not released.</td></tr>
+      <tr style="border-bottom:1px solid #F1F5F9"><td style="padding:.55rem .8rem .55rem 0;vertical-align:top;font-weight:600">MedDRA</td>
+        <td style="padding:.55rem .8rem .55rem 0;vertical-align:top"><a href="https://www.meddra.org/" target="_blank" rel="noopener">MedDRA</a> version 27.0, reached through the <a href="https://www.nlm.nih.gov/research/umls/" target="_blank" rel="noopener">Unified Medical Language System (UMLS)</a>.</td>
+        <td style="padding:.55rem 0;vertical-align:top">One fixed version, UMLS 2024AB. A license from the MSSO and the NLM is required.</td></tr>
+      <tr style="border-bottom:1px solid #F1F5F9"><td style="padding:.55rem .8rem .55rem 0;vertical-align:top;font-weight:600">Drug safety associations</td>
+        <td style="padding:.55rem .8rem .55rem 0;vertical-align:top">OptimusKG, a curated biomedical knowledge graph that combines <a href="https://go.drugbank.com/" target="_blank" rel="noopener">DrugBank</a>, the EMA, the <a href="https://geneontology.org/" target="_blank" rel="noopener">Gene Ontology</a>, the <a href="https://hpo.jax.org/" target="_blank" rel="noopener">Human Phenotype Ontology</a> and <a href="https://www.kegg.jp/" target="_blank" rel="noopener">KEGG</a>.</td>
+        <td style="padding:.55rem 0;vertical-align:top">One fixed version, 0.37.0.</td></tr>
+      <tr><td style="padding:.55rem .8rem .55rem 0;vertical-align:top;font-weight:600">Drug pharmacology</td>
+        <td style="padding:.55rem .8rem .55rem 0;vertical-align:top">The same version of OptimusKG, with the targets of each drug, the proteins that interact with them, and their processes, pathways, tissues and diseases.</td>
+        <td style="padding:.55rem 0;vertical-align:top">One fixed version, 0.37.0.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="text-xs text-muted mt-4 leading-relaxed max-w-3xl">PVAtlas thanks the organizations behind these resources. Listing a source does not mean that it endorses PVAtlas.</p>
+  </div>
+
   <div class="card mt-8">
     <div class="card-title">The drug safety graph, by node type</div>
     <p class="text-sm text-muted mt-1">Number of nodes of each type.</p>

@@ -269,8 +269,9 @@
       rows: [['Drug–drug', '1,176,039'], ['Drug–disease', '68,853'],
              ['Drug–phenotype', '10,918'], ['Drugs', '11,436'],
              ['Diseases', '2,103'], ['Phenotypes', '501']],
-      body: 'The associations come from DrugBank, the EMA, the Gene Ontology, the Human ' +
-            'Phenotype Ontology and KEGG, and they use standard identifiers.',
+      body: 'The associations come from OptimusKG (version 0.37.0), a curated knowledge graph ' +
+            'that combines DrugBank, the EMA, the Gene Ontology, the Human Phenotype Ontology ' +
+            'and KEGG, and they use standard identifiers.',
       when: 'no date, because the graph has one version', dated: false },
     { name: 'Drug pharmacology', live: 'one fixed version', color: '#F43F5E',
       ref: '[L_\u2026] [K_\u2026]', acts: ['lookup_drug_pharmacology'],
@@ -278,8 +279,8 @@
       rows: [['Linked to', 'targets and interacting proteins'],
              ['And to', 'processes, functions, pathways'],
              ['And to', 'tissues, organs, diseases, phenotypes']],
-      body: 'The targets of each drug and the pathways of these targets inform the ' +
-            'assessment of causality.',
+      body: 'These relations come from the same version of OptimusKG. The targets of each ' +
+            'drug and the pathways of these targets inform the assessment of causality.',
       when: 'no date, because the graph has one version', dated: false }
   ];
 
