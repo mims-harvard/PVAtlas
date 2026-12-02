@@ -68,7 +68,7 @@ print(f"  date_gated = {out['date_gated']}, dropped = {out['num_dropped_after_cu
 ### The label in force on the date of the case
 
 ```python
-label = pv.retrieve_drug_label(drug="mepolizumab", section="adverse_reactions")
+label = pv.retrieve_drug_label(drug="omalizumab", section="adverse_reactions")
 
 print(f"  version in force = {label['date_basis']}")
 print(f"  sections = {len(label['sections'])}")
@@ -77,7 +77,7 @@ print(f"  sections = {len(label['sections'])}")
 ### Disproportionality counts a reviewer would have seen
 
 ```python
-faers = pv.retrieve_faers(drug="mepolizumab", event="urticaria")
+faers = pv.retrieve_faers(drug="omalizumab", event="urticaria")
 
 c = faers["counts"]
 print(f"  N = {c['N']}, n_drug = {c['n_drug']}, n_ae = {c['n_ae']}, n_both = {c['n_drug_ae']}")
@@ -207,4 +207,4 @@ has not been validated for use in drug safety practice.
 
 Guidance comes from ICH, CIOMS, WHO and the national regulators that publish it. FAERS is reached
 through openFDA, drug labels through openFDA, DailyMed and the EMA, drug names through RxNav and
-RxNorm, and MedDRA terms through the UMLS. Retrieval uses MedCPT and FAISS.
+RxNorm, and MedDRA terms through the UMLS. The drug safety graph comes from OptimusKG, version 0.37.0. Retrieval uses MedCPT and FAISS.
