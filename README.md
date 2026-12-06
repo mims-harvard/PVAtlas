@@ -7,6 +7,11 @@
 [![Code](https://img.shields.io/badge/Code-PVAtlas-8B5CF6)](https://github.com/mims-harvard/PVAtlas)
 [![PVigil](https://img.shields.io/badge/Agent-PVigil-0EA5E9)](https://github.com/mims-harvard/PVigil)
 
+<p align="center">
+  <img src="docs/assets/how_pvigil_works.gif" alt="PVigil assesses one case safety report in PVAtlas" width="860">
+</p>
+<p align="center"><sub>PVigil assesses a fictitious case safety report in PVAtlas. The same animation is on the PVigil website.</sub></p>
+
 Assessing one case safety report means reading the label of the drug, the earlier reports of the
 same drug and event, the MedDRA terms, and the guidelines of the country the report came from.
 Those live in separate systems, and many guidelines exist only as PDF files. PVAtlas puts them
