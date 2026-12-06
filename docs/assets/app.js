@@ -378,6 +378,36 @@
     return '<div class="p-k"><code>' + esc(k) + '</code></div><div class="p-v">' + v + '</div>';
   }
 
+  /* Short wording for the page. The full text that the agent reads stays in the
+     fold at the bottom of each action. */
+  var SHORT_LEAD = {
+    search_pv_guideline: 'Search pharmacovigilance guidelines.',
+    search_clinical_guideline: 'Search clinical practice guidelines.',
+    search_drug_label: 'Search the official drug label from the FDA or the EMA.',
+    lookup_drug_pharmacology: 'Look up how a drug works in the body.',
+    search_drug_adverse_effects: 'Look up the known adverse effects of a drug.',
+    search_drug_interactions: 'Look up the interactions of a drug.',
+    search_drug_class_safety: 'Look at the safety of the whole drug class.',
+    search_faers_signal: 'Search FAERS for case counts and the most reported events.',
+    lookup_meddra_code: 'Look up the MedDRA codes for an adverse event term.'
+  };
+  var SHORT_PARAM = {
+    'search_pv_guideline.query': 'What to look for. Example: ICH E2A definition of a serious adverse event.',
+    'search_pv_guideline.region': 'The region of the case. Global guidelines are always returned too.',
+    'search_clinical_guideline.query': 'What to look for. Example: NICE guideline for rheumatoid arthritis.',
+    'search_clinical_guideline.region': 'The region of the case. Global guidelines are always returned too.',
+    'search_drug_label.drug': 'Generic name of the drug. Example: warfarin.',
+    'search_drug_label.section': 'The part of the label to return. The default is adverse_reactions.',
+    'lookup_drug_pharmacology.drug': 'Generic name of the drug. Example: ibuprofen.',
+    'search_drug_adverse_effects.drug': 'Name of the drug. Example: ibuprofen.',
+    'search_drug_interactions.drug': 'Name of the drug. Example: warfarin.',
+    'search_drug_interactions.concomitant_drug': 'A second drug to check. If left out, all known interactions are returned.',
+    'search_drug_class_safety.drug': 'Name of the drug. PVAtlas looks at its whole drug class.',
+    'search_faers_signal.drug': 'Name of the drug. Example: warfarin.',
+    'search_faers_signal.event': 'An adverse event to check, as a MedDRA term. This one is optional.',
+    'lookup_meddra_code.term': 'The adverse event term as written in the case. Example: blood pressure increased.'
+  };
+
   function openAction(name) {
     var a = null, i;
     for (i = 0; i < ACTS.length; i++) if (ACTS[i][2] === name) a = ACTS[i];
@@ -397,7 +427,7 @@
         '<span class="act-badge">' + esc(a[3]) + '</span>' +
         '<span class="act-when ' + (a[6] ? 'dated' : 'undated') + '">' +
         (a[6] ? 'dated' : 'no date') + '</span></div>' +
-      '<p class="d-lead">' + esc(sc.description.lead || a[4]) + '</p>' +
+      '<p class="d-lead">' + esc(SHORT_LEAD[name] || sc.description.lead || a[4]) + '</p>' +
 
       '<div class="d-sec">Parameters</div>' +
       '<div class="params">' + sc.params.map(function (p0) {
@@ -405,7 +435,7 @@
           '<span class="p-t">' + esc(p0.type) + '</span>' +
           (p0.enum.length ? p0.enum.map(function (e0) {
             return '<span class="p-e">' + esc(e0) + '</span>'; }).join('') : '') +
-          '<div class="p-d">' + esc(p0.description) + '</div>');
+          '<div class="p-d">' + esc(SHORT_PARAM[name + '.' + p0.name] || p0.description) + '</div>');
       }).join('') + '</div>' +
       (sc.params.some(function (p0) { return p0.required; })
         ? '<p class="d-note">* required. PVAtlas sets the date from the case.</p>'

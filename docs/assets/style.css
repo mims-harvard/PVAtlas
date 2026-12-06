@@ -1546,3 +1546,9 @@ body { background: #fff; }
 summary { border-radius: 0 !important; }
 
 .facet, .goact, .act-pick, .act-badge, .cloud-chip, .ask-chip { border-radius: 0 !important; }
+
+.hero-h1 { font-size: clamp(1.25rem, 2.2vw, 1.75rem); line-height: 1.25; }
+
+.hero-h1 { max-width: 34ch; }
+
+#act-detail, .act-detail, .act-pick, .wire-pre, .hf-tab, .hero-fig button, .pill-btn { border-radius: 0 !important; }
