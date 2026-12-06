@@ -10,8 +10,8 @@
 (function () {
   'use strict';
 
-  var PAL = ['#4F46E5', '#0EA5E9', '#8B5CF6', '#14B8A6', '#F59E0B', '#F43F5E',
-             '#10B981', '#6366F1', '#06B6D4', '#A855F7', '#84CC16', '#EC4899'];
+  var PAL = ['#1F4E6E', '#2E5E7E', '#81A3CC', '#59ACBD', '#CB7893', '#CB7893',
+             '#59ACBD', '#1F4E6E', '#2E5E7E', '#81A3CC', '#A8A167', '#CB7893'];
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var fmt = function (n) { return (n == null ? '—' : Number(n).toLocaleString('en-US')); };
@@ -86,15 +86,15 @@
     ECH[id] = c;
     OPTS[id] = option;
   }
-  var AX = { axisLine: { lineStyle: { color: '#E2E8F0' } },
-             axisLabel: { color: '#64748B', fontSize: 11 },
-             splitLine: { lineStyle: { color: '#F1F5F9' } } };
+  var AX = { axisLine: { lineStyle: { color: '#E1E7ED' } },
+             axisLabel: { color: '#4A5A68', fontSize: 11 },
+             splitLine: { lineStyle: { color: '#F5F7FA' } } };
 
   function bar(id, pairs, horizontal, color) {
     var names = pairs.map(function (p) { return p[0]; });
     var vals = pairs.map(function (p) { return p[1]; });
     var cat = { type: 'category', data: names, axisLine: AX.axisLine, axisTick: { show: false },
-                axisLabel: { color: '#475569', fontSize: 11 } };
+                axisLabel: { color: '#3A4A58', fontSize: 11 } };
     var val = { type: 'value', axisLine: { show: false }, axisLabel: AX.axisLabel,
                 splitLine: AX.splitLine };
     chart(id, {
@@ -104,9 +104,9 @@
       yAxis: horizontal ? Object.assign({}, cat, { inverse: true }) : val,
       series: [{ type: 'bar', barMaxWidth: 16,
         data: vals.map(function (v, i) {
-          return { value: v, itemStyle: { color: color || colorFor(names[i]), borderRadius: 3 } };
+          return { value: v, itemStyle: { color: color || colorFor(names[i]), borderRadius: 0 } };
         }),
-        label: { show: true, position: horizontal ? 'right' : 'top', fontSize: 10, color: '#64748B',
+        label: { show: true, position: horizontal ? 'right' : 'top', fontSize: 10, color: '#4A5A68',
                  formatter: function (p) { return fmt(p.value); } } }]
     });
   }
@@ -116,11 +116,9 @@
     var cells = [
       ['Guidelines', fmt(S.corpus_as_measured.guidelines),
        'from ' + S.corpus_as_measured.organizations + ' organizations, with 12 region tags'],
-      ['Guideline sections', '299,850', '146,956 with clinical or safety content'],
       ['ICSRs', '1.1M+', 'from over 200 countries and territories'],
       ['Query actions', '9', 'each limited by the date and region of the case'],
-      ['Drug associations', '1,255,810', 'for 11,436 drugs and 2,103 diseases'],
-      ['MedDRA codes', '91,317', 'from each term to its system organ class']
+      ['Drug associations', '1,255,810', 'for 11,436 drugs and 2,103 diseases']
     ];
     var hs = $('#hero-sub');
     if (hs) {
@@ -131,8 +129,7 @@
 
     $('#statrow').innerHTML = cells.map(function (c, i) {
       return '<div class="stat-card" style="--act:' + PAL[i % PAL.length] + '">' +
-             '<div class="stat-rule"></div>' +
-             '<div class="small-caps">' + esc(c[0]) + '</div>' +
+                          '<div class="small-caps">' + esc(c[0]) + '</div>' +
              '<div class="stat-n text-2xl md:text-3xl font-semibold mt-1" data-v="' +
              esc(c[1]) + '">' + esc(c[1]) + '</div>' +
              '<div class="text-xs text-muted mt-1 leading-snug">' + esc(c[2]) + '</div></div>';
@@ -143,7 +140,7 @@
        issued the guidelines, what they cover and where they apply. */
     var pv = S.pv_guidelines || 0, cl = S.clinical_guidelines || 0, tot = pv + cl;
     var split = S.by_organization_pv || {};
-    var C_PV = '#4F46E5', C_CL = '#0EA5E9', C_REG = '#7C3AED';
+    var C_PV = '#1F4E6E', C_CL = '#2E5E7E', C_REG = '#2E5E7E';
     var ORG_GROUPS = [
       ['International', C_CL, [['WHO'], ['ICH'], ['CIOMS'], ['KDIGO']]],
       ['Regional', C_REG, [['ESMO', 'Europe'], ['EMA', 'European Union']]],
@@ -206,8 +203,8 @@
       xAxis: Object.assign({ type: 'category', data: yrs, axisTick: { show: false } }, AX),
       yAxis: Object.assign({ type: 'value' }, AX, { axisLine: { show: false } }),
       series: [{ type: 'line', smooth: true, symbol: 'none',
-        lineStyle: { width: 2.2, color: '#8B5CF6' },
-        areaStyle: { color: 'rgba(139,92,246,0.14)' },
+        lineStyle: { width: 2.2, color: '#81A3CC' },
+        areaStyle: { color: 'rgba(129,163,204,0.14)' },
         data: yrs.map(function (y) { return S.by_year[y]; }) }]
     });
     /* The two graph totals in the prose above the schema. They are read
@@ -218,12 +215,12 @@
 
     var nt = S.graph.node_types || {};
     bar('#ch-kg', Object.keys(nt).map(function (k) {
-      return [k.replace(/_/g, ' '), nt[k]]; }), true, '#14B8A6');
+      return [k.replace(/_/g, ' '), nt[k]]; }), true, '#59ACBD');
   }
 
   /* ── records ────────────────────────────────────────────────────────── */
   var RECORDS = [
-    { name: 'Guidelines', live: 'fixed index', color: '#4F46E5',
+    { name: 'Guidelines', live: 'fixed index', color: '#1F4E6E',
       ref: '[G_\u2026]', acts: ['search_pv_guideline', 'search_clinical_guideline'],
       n: '4,078', unit: 'guidelines from 19 organizations',
       rows: [['Sections', '299,850'], ['With clinical or safety content', '146,956'],
@@ -233,7 +230,7 @@
             'of ICH, CIOMS and WHO are global and are returned for every case.',
       when: 'publication year of the guideline', dated: true,
       nope: 'The text of each guideline stays with its publisher.' },
-    { name: 'Drug labels', live: 'queried live', color: '#0EA5E9',
+    { name: 'Drug labels', live: 'queried live', color: '#1F4E6E',
       ref: '[L_\u2026]', acts: ['search_drug_label'],
       n: '3', unit: 'sources of drug labels',
       rows: [['openFDA', 'FDA Structured Product Labeling'],
@@ -242,7 +239,7 @@
       body: 'The drug label states whether an adverse drug reaction is expected. PVAtlas ' +
             'maps brand names and salt forms to one ingredient through RxNorm.',
       when: 'effective date of the label version in force at the date of the case', dated: true },
-    { name: 'ICSRs', live: 'queried live, and one private index', color: '#8B5CF6',
+    { name: 'ICSRs', live: 'queried live, and one private index', color: '#1F4E6E',
       ref: '[F_\u2026]', acts: ['search_faers_signal'],
       n: '1.1M+', unit: 'cases from over 200 countries and territories',
       rows: [['FAERS, through openFDA', '~28M since 2004'],
@@ -253,7 +250,7 @@
             'concomitant drugs, the outcomes and the case narrative.',
       when: 'receipt date of the report', dated: true,
       nope: 'The cases of the marketing authorization holder are confidential and are not released.' },
-    { name: 'MedDRA', live: 'one fixed version', color: '#14B8A6',
+    { name: 'MedDRA', live: 'one fixed version', color: '#1F4E6E',
       ref: '[M_\u2026]', acts: ['lookup_meddra_code'],
       n: '91,317', unit: 'distinct MedDRA codes, through UMLS',
       rows: [['Preferred terms', '26,641'], ['Lowest level terms', '79,661'],
@@ -262,7 +259,7 @@
       body: 'PVAtlas returns the hierarchy of each preferred term up to its system organ class.',
       when: 'no date, because a dictionary has one version', dated: false,
       nope: 'MedDRA and UMLS require licenses from the MSSO and the NLM.' },
-    { name: 'Drug safety associations', live: 'one fixed version', color: '#F59E0B',
+    { name: 'Drug safety associations', live: 'one fixed version', color: '#1F4E6E',
       ref: '[K_\u2026]', acts: ['search_drug_adverse_effects', 'search_drug_interactions',
                             'search_drug_class_safety'],
       n: '1,255,810', unit: 'associations in the drug safety graph',
@@ -273,7 +270,7 @@
             'that combines DrugBank, the EMA, the Gene Ontology, the Human Phenotype Ontology ' +
             'and KEGG, and they use standard identifiers.',
       when: 'no date, because the graph has one version', dated: false },
-    { name: 'Drug pharmacology', live: 'one fixed version', color: '#F43F5E',
+    { name: 'Drug pharmacology', live: 'one fixed version', color: '#1F4E6E',
       ref: '[L_\u2026] [K_\u2026]', acts: ['lookup_drug_pharmacology'],
       n: '13,116', unit: 'drugs with their mechanism',
       rows: [['Linked to', 'targets and interacting proteins'],
@@ -318,12 +315,6 @@
         '<div class="rec-sub">' + esc(r.unit) + '</div></div>' +
         '<dl>' + r.rows.map(function (x) {
           return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
-        '<div class="reach"><div class="reach-k">Reached by</div><div>' +
-          r.acts.map(function (n) {
-            return '<button class="goact" data-goto="' + esc(n) + '">' + esc(n) + '</button>';
-          }).join('') + '</div>' +
-          '<div class="reach-k">Records carry</div>' +
-          '<div><code class="reach-ref">' + esc(r.ref) + '</code></div></div>' +
         '<details class="more rec-more"><summary>' +
           (r.nope ? 'What it is, and what is not published' : 'What it is') + '</summary>' +
           '<p class="text-sm leading-relaxed mt-3">' + esc(r.body) + '</p>' +
@@ -338,31 +329,31 @@
   /* One flat list: group, colour, name, reference-id shape, what it queries,
      what the cutoff lands on, and whether the source carries a date at all. */
   var ACTS = [
-    ['Guidelines', '#4F46E5', 'search_pv_guideline', '[G_…]',
+    ['Guidelines', '#1F4E6E', 'search_pv_guideline', '[G_…]',
      'Causality criteria, seriousness and expectedness, expedited reporting timelines, RUCAM and DILI scoring, signal detection, MedDRA coding.',
      'publication year of the guideline', true],
-    ['Guidelines', '#4F46E5', 'search_clinical_guideline', '[G_…]',
+    ['Guidelines', '#1F4E6E', 'search_clinical_guideline', '[G_…]',
      'Clinical guidance on the management of the disease in the case.',
      'publication year of the guideline', true],
-    ['Drug profiles', '#0EA5E9', 'search_drug_label', '[L_…]',
+    ['Drug profiles', '#2E5E7E', 'search_drug_label', '[L_…]',
      'Adverse reactions, interactions, contraindications, boxed warnings, use in pregnancy and in children. The label states whether a reaction is expected.',
      'effective date of the version in force on the date of the case', true],
-    ['Drug profiles', '#0EA5E9', 'lookup_drug_pharmacology', '[L_…] [K_…]',
+    ['Drug profiles', '#2E5E7E', 'lookup_drug_pharmacology', '[L_…] [K_…]',
      'Targets, pathways, tissues and processes of a drug, which inform the assessment of causality.',
      'no date, because the graph has one version', false],
-    ['Drug profiles', '#0EA5E9', 'search_drug_adverse_effects', '[K_…]',
+    ['Drug profiles', '#2E5E7E', 'search_drug_adverse_effects', '[K_…]',
      'Known associations between a drug and adverse events, from the drug safety graph.',
      'no date, because the graph has one version', false],
-    ['Drug profiles', '#0EA5E9', 'search_drug_interactions', '[K_…]',
+    ['Drug profiles', '#2E5E7E', 'search_drug_interactions', '[K_…]',
      'Interactions between a suspected drug and the concomitant drugs of the case.',
      'no date for the graph, and the effective date for a returned label section', false],
-    ['Drug profiles', '#0EA5E9', 'search_drug_class_safety', '[K_…]',
+    ['Drug profiles', '#2E5E7E', 'search_drug_class_safety', '[K_…]',
      'Reports of the same reaction for other drugs of the class.',
      'no date, because the graph has one version', false],
-    ['ICSRs', '#8B5CF6', 'search_faers_signal', '[F_…]',
+    ['ICSRs', '#81A3CC', 'search_faers_signal', '[F_…]',
      'FAERS through openFDA: reactions, and the four counts from which PRR, ROR and IC follow.',
      'receipt date of the report', true],
-    ['Coding', '#14B8A6', 'lookup_meddra_code', '[M_…]',
+    ['Coding', '#59ACBD', 'lookup_meddra_code', '[M_…]',
      'The chain for a term: preferred term, high level term and group, system organ class.',
      'no date, because a dictionary has one version', false]
   ];
@@ -502,20 +493,20 @@
     $('#timeline').innerHTML =
       '<svg viewBox="0 0 900 190" width="100%" style="max-width:860px" role="img" aria-label="PVAtlas returns the records dated before the case and leaves out later records.">' +
       '<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">' +
-      '<path d="M0 0 L8 4 L0 8 z" fill="#CBD5E1"></path></marker></defs>' +
-      '<line x1="40" y1="118" x2="860" y2="118" stroke="#CBD5E1" stroke-width="1.6" marker-end="url(#ar)"></line>' +
-      '<line x1="520" y1="46" x2="520" y2="150" stroke="#8B5CF6" stroke-width="2.4"></line>' +
-      '<text x="520" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#8B5CF6">date of the case</text>' +
-      '<text x="520" y="170" text-anchor="middle" font-size="13" fill="#8B5CF6">2021-03-04</text>' +
-      '<g font-size="13" fill="#0F172A">' +
-      '<circle cx="120" cy="118" r="6" fill="#0EA5E9"></circle><text x="120" y="98" text-anchor="middle">FAERS report</text><text x="120" y="142" text-anchor="middle" fill="#64748B">2016</text>' +
-      '<circle cx="270" cy="118" r="6" fill="#14B8A6"></circle><text x="270" y="98" text-anchor="middle">guideline</text><text x="270" y="142" text-anchor="middle" fill="#64748B">2019</text>' +
-      '<circle cx="420" cy="118" r="6" fill="#4F46E5"></circle><text x="420" y="98" text-anchor="middle">label version</text><text x="420" y="142" text-anchor="middle" fill="#64748B">2020-11</text></g>' +
-      '<g font-size="13" fill="#94A3B8">' +
-      '<circle cx="640" cy="118" r="6" fill="none" stroke="#CBD5E1" stroke-width="1.8" stroke-dasharray="3 3"></circle><text x="640" y="98" text-anchor="middle">label revision</text><text x="640" y="142" text-anchor="middle">2022-08</text>' +
-      '<circle cx="790" cy="118" r="6" fill="none" stroke="#CBD5E1" stroke-width="1.8" stroke-dasharray="3 3"></circle><text x="790" y="98" text-anchor="middle">guideline</text><text x="790" y="142" text-anchor="middle">2024</text></g>' +
-      '<text x="280" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">returned</text>' +
-      '<text x="715" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#94A3B8">not returned</text></svg>';
+      '<path d="M0 0 L8 4 L0 8 z" fill="#D5DCE3"></path></marker></defs>' +
+      '<line x1="40" y1="118" x2="860" y2="118" stroke="#D5DCE3" stroke-width="1.6" marker-end="url(#ar)"></line>' +
+      '<line x1="520" y1="46" x2="520" y2="150" stroke="#81A3CC" stroke-width="2.4"></line>' +
+      '<text x="520" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#81A3CC">date of the case</text>' +
+      '<text x="520" y="170" text-anchor="middle" font-size="13" fill="#81A3CC">2021-03-04</text>' +
+      '<g font-size="13" fill="#1A2430">' +
+      '<circle cx="120" cy="118" r="6" fill="#2E5E7E"></circle><text x="120" y="98" text-anchor="middle">FAERS report</text><text x="120" y="142" text-anchor="middle" fill="#4A5A68">2016</text>' +
+      '<circle cx="270" cy="118" r="6" fill="#59ACBD"></circle><text x="270" y="98" text-anchor="middle">guideline</text><text x="270" y="142" text-anchor="middle" fill="#4A5A68">2019</text>' +
+      '<circle cx="420" cy="118" r="6" fill="#1F4E6E"></circle><text x="420" y="98" text-anchor="middle">label version</text><text x="420" y="142" text-anchor="middle" fill="#4A5A68">2020-11</text></g>' +
+      '<g font-size="13" fill="#8A96A3">' +
+      '<circle cx="640" cy="118" r="6" fill="none" stroke="#D5DCE3" stroke-width="1.8" stroke-dasharray="3 3"></circle><text x="640" y="98" text-anchor="middle">label revision</text><text x="640" y="142" text-anchor="middle">2022-08</text>' +
+      '<circle cx="790" cy="118" r="6" fill="none" stroke="#D5DCE3" stroke-width="1.8" stroke-dasharray="3 3"></circle><text x="790" y="98" text-anchor="middle">guideline</text><text x="790" y="142" text-anchor="middle">2024</text></g>' +
+      '<text x="280" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#1A2430">returned</text>' +
+      '<text x="715" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#8A96A3">not returned</text></svg>';
   }
 
   /* ── pipeline ───────────────────────────────────────────────────────── */

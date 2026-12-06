@@ -29,7 +29,7 @@
      The loop that every reader of reinforcement learning knows, with the
      environment drawn as a container with its four parts. PVigil sends an action, PVAtlas returns an
      observation, and in training it also returns a reward. Each part links to its tab. */
-  var PVIGIL_ICON = '<path fill-rule="nonzero" fill="rgb(89.019775%, 94.509888%, 97.647095%)" fill-opacity="1" d="M 293.167969 292.699219 C 317.019531 292.699219 336.359375 312.035156 336.359375 335.890625 C 336.359375 359.746094 317.019531 379.085938 293.167969 379.085938 C 269.3125 379.085938 249.972656 359.746094 249.972656 335.890625 C 249.972656 312.035156 269.3125 292.699219 293.167969 292.699219 " /><path fill-rule="nonzero" fill="rgb(97.254944%, 98.431396%, 99.607849%)" fill-opacity="1" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round" stroke="#20548B" stroke-miterlimit="4" d="M -0.000818742 0.00181477 L 34.693671 -11.695989 L 34.693671 -36.648175 C 34.693671 -56.140604 20.379407 -69.782175 -0.000818742 -78.7501 C -20.381045 -69.782175 -34.691397 -56.140604 -34.691397 -36.648175 L -34.691397 -11.695989 Z M -0.000818742 0.00181477 " transform="matrix(0.998785, 0, 0, -0.998785, 293.78988, 299.927594)" /><path fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="rgb(3.921509%, 23.136902%, 52.941895%)" stroke-opacity="1" stroke-miterlimit="4" d="M 0.000397481 -0.00125367 L 11.275813 -0.00125367 L 17.345687 13.253129 L 29.055224 -14.033925 L 36.861581 3.119725 L 47.702876 3.119725 " transform="matrix(0.998785, 0, 0, -0.998785, 269.968353, 338.865935)" /><path fill-rule="nonzero" fill="rgb(97.254944%, 98.431396%, 99.607849%)" fill-opacity="1" d="M 324.265625 345.148438 C 333.355469 345.148438 340.726562 351.773438 340.726562 359.945312 C 340.726562 368.117188 333.355469 374.742188 324.265625 374.742188 C 315.175781 374.742188 307.808594 368.117188 307.808594 359.945312 C 307.808594 351.773438 315.175781 345.148438 324.265625 345.148438 " /><path fill="none" stroke-width="3" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(3.921509%, 23.136902%, 52.941895%)" stroke-opacity="1" stroke-miterlimit="4" d="M -0.00138935 0.000956804 C 9.09951 0.000956804 16.479569 -6.632101 16.479569 -14.813915 C 16.479569 -22.995729 9.09951 -29.628786 -0.00138935 -29.628786 C -9.102289 -29.628786 -16.478436 -22.995729 -16.478436 -14.813915 C -16.478436 -6.632101 -9.102289 0.000956804 -0.00138935 0.000956804 Z M -0.00138935 0.000956804 " transform="matrix(0.998785, 0, 0, -0.998785, 324.267013, 345.149393)" /><path fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="rgb(16.470337%, 60.392761%, 40.783691%)" stroke-opacity="1" stroke-miterlimit="4" d="M -0.00172614 -0.00126493 L 5.203816 -4.678822 L 14.742747 5.849592 " transform="matrix(0.998785, 0, 0, -0.998785, 316.904068, 360.529987)" />';
+  var PVIGIL_ICON = '<path fill-rule="nonzero" fill="rgb(89.019775%, 94.509888%, 97.647095%)" fill-opacity="1" d="M 293.167969 292.699219 C 317.019531 292.699219 336.359375 312.035156 336.359375 335.890625 C 336.359375 359.746094 317.019531 379.085938 293.167969 379.085938 C 269.3125 379.085938 249.972656 359.746094 249.972656 335.890625 C 249.972656 312.035156 269.3125 292.699219 293.167969 292.699219 " /><path fill-rule="nonzero" fill="rgb(97.254944%, 98.431396%, 99.607849%)" fill-opacity="1" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round" stroke="#1F4E6E" stroke-miterlimit="4" d="M -0.000818742 0.00181477 L 34.693671 -11.695989 L 34.693671 -36.648175 C 34.693671 -56.140604 20.379407 -69.782175 -0.000818742 -78.7501 C -20.381045 -69.782175 -34.691397 -56.140604 -34.691397 -36.648175 L -34.691397 -11.695989 Z M -0.000818742 0.00181477 " transform="matrix(0.998785, 0, 0, -0.998785, 293.78988, 299.927594)" /><path fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="rgb(3.921509%, 23.136902%, 52.941895%)" stroke-opacity="1" stroke-miterlimit="4" d="M 0.000397481 -0.00125367 L 11.275813 -0.00125367 L 17.345687 13.253129 L 29.055224 -14.033925 L 36.861581 3.119725 L 47.702876 3.119725 " transform="matrix(0.998785, 0, 0, -0.998785, 269.968353, 338.865935)" /><path fill-rule="nonzero" fill="rgb(97.254944%, 98.431396%, 99.607849%)" fill-opacity="1" d="M 324.265625 345.148438 C 333.355469 345.148438 340.726562 351.773438 340.726562 359.945312 C 340.726562 368.117188 333.355469 374.742188 324.265625 374.742188 C 315.175781 374.742188 307.808594 368.117188 307.808594 359.945312 C 307.808594 351.773438 315.175781 345.148438 324.265625 345.148438 " /><path fill="none" stroke-width="3" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(3.921509%, 23.136902%, 52.941895%)" stroke-opacity="1" stroke-miterlimit="4" d="M -0.00138935 0.000956804 C 9.09951 0.000956804 16.479569 -6.632101 16.479569 -14.813915 C 16.479569 -22.995729 9.09951 -29.628786 -0.00138935 -29.628786 C -9.102289 -29.628786 -16.478436 -22.995729 -16.478436 -14.813915 C -16.478436 -6.632101 -9.102289 0.000956804 -0.00138935 0.000956804 Z M -0.00138935 0.000956804 " transform="matrix(0.998785, 0, 0, -0.998785, 324.267013, 345.149393)" /><path fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="rgb(16.470337%, 60.392761%, 40.783691%)" stroke-opacity="1" stroke-miterlimit="4" d="M -0.00172614 -0.00126493 L 5.203816 -4.678822 L 14.742747 5.849592 " transform="matrix(0.998785, 0, 0, -0.998785, 316.904068, 360.529987)" />';
   function learnLoop() {
     var host = document.getElementById('loop-svg');
     if (!host) return;
@@ -62,7 +62,7 @@
 
     /* the environment, drawn as a container with its four parts */
     var FX = 190, FY = 26, FW = 316, FH = 304;
-    el('rect', { x: FX, y: FY, width: FW, height: FH, rx: 18, fill: '#F5FAFF', stroke: '#0EA5E9', 'stroke-width': 1.6 }, host);
+    el('rect', { x: FX, y: FY, width: FW, height: FH, rx: 18, fill: '#F2F6FA', stroke: '#2E5E7E', 'stroke-width': 1.6 }, host);
     var logo = el('image', { x: FX + 14, y: FY + 13, width: 26, height: 24, href: 'assets/logo-pvatlas.png' }, host);
     logo.style.mixBlendMode = 'multiply';
     var nm = text(FX + 46, FY + 31, 'PVAtlas', 'wl-name wl-env', host);
@@ -70,32 +70,32 @@
     try { rl.setAttribute('x', FX + 46 + nm.getComputedTextLength() + 7); } catch (e) {}
 
     var PARTS = [
-      { name: 'Records', sub: 'what experts consult', tab: 'records', col: '#4F46E5',
+      { name: 'Records', sub: 'what experts consult', tab: 'records', col: '#1F4E6E',
         icon: '<path d="M-9 -11h13l6 6v16h-19z" fill="#fff" stroke-width="1.8"/><path d="M-5 -1h10M-5 4h10" stroke-width="1.6"/>' },
-      { name: 'Actions', sub: 'nine query actions', tab: 'actions', col: '#0EA5E9',
+      { name: 'Actions', sub: 'nine query actions', tab: 'actions', col: '#2E5E7E',
         icon: '<circle cx="-2" cy="-2" r="8" fill="#fff" stroke-width="1.9"/><path d="M4 4l7 7" stroke-width="2.2" stroke-linecap="round"/>' },
-      { name: 'Rules', sub: 'date and region of the case', tab: 'rules', col: '#7C3AED',
+      { name: 'Rules', sub: 'date and region of the case', tab: 'rules', col: '#2E5E7E',
         icon: '<rect x="-10" y="-9" width="20" height="19" rx="3" fill="#fff" stroke-width="1.8"/><path d="M-10 -3h20M-5 -12v5M5 -12v5" stroke-width="1.8"/>' },
-      { name: 'Verifiers', sub: 'a check on each step', tab: 'verifier', col: '#0D9488',
+      { name: 'Verifiers', sub: 'a check on each step', tab: 'verifier', col: '#2E5E7E',
         icon: '<circle r="11" fill="#fff" stroke-width="1.9"/><path d="M-5 0l4 4l7 -8" fill="none" stroke-width="2.1" stroke-linecap="round"/>' }
     ];
     var TW = 138, TH = 112;
     PARTS.forEach(function (p, i) {
       var x = FX + 14 + (i % 2) * (TW + 12), y = FY + 52 + Math.floor(i / 2) * (TH + 12);
       var a = el('a', { href: '#' + p.tab, 'aria-label': p.name }, host);
-      var box = el('rect', { x: x, y: y, width: TW, height: TH, rx: 12, fill: '#fff', stroke: '#E2E8F0', 'stroke-width': 1.5 }, a);
+      var box = el('rect', { x: x, y: y, width: TW, height: TH, rx: 12, fill: '#fff', stroke: '#E1E7ED', 'stroke-width': 1.5 }, a);
       var g = el('g', { transform: 'translate(' + (x + 26) + ',' + (y + 30) + ')', stroke: p.col, fill: 'none' }, a);
       g.innerHTML = p.icon;
-      text(x + 14, y + 70, p.name, 'wl-name', a, { style: 'font-size:14px;fill:#0F172A' });
+      text(x + 14, y + 70, p.name, 'wl-name', a, { style: 'font-size:14px;fill:#1A2430' });
       text(x + 14, y + 88, p.sub, 'wl-role', a, { style: 'font-size:9.5px' });
       /* each part lights once in every pass, after the action arrives */
-      var vals = ['#E2E8F0'], keys = ['0'];
+      var vals = ['#E1E7ED'], keys = ['0'];
       for (var k = 0; k < 3; k++) {
         var t = k * SEG + 0.10 + i * 0.022;
-        vals.push('#E2E8F0', p.col, p.col, '#E2E8F0');
+        vals.push('#E1E7ED', p.col, p.col, '#E1E7ED');
         keys.push(f(t - 0.004), f(t), f(t + 0.03), f(t + 0.036));
       }
-      vals.push('#E2E8F0'); keys.push('1');
+      vals.push('#E1E7ED'); keys.push('1');
       anim(box, { attributeName: 'stroke', values: vals.join(';'), keyTimes: keys.join(';') });
     });
 
@@ -126,13 +126,13 @@
     /* the three uses of the environment; the reward is returned only in training */
     var MODES = ['Training', 'Evaluation', 'New cases'], MW = [84, 96, 96], mx = 119;
     MODES.forEach(function (m, k) {
-      var on = '#0F172A', off = '#FFFFFF';
-      var r = el('rect', { x: mx, y: 348, width: MW[k], height: 28, rx: 14, fill: k === 0 ? on : off, stroke: '#CBD5E1', 'stroke-width': 1.2 }, host);
-      var t = text(mx + MW[k] / 2, 366.5, m, 'wl-lab', host, { 'text-anchor': 'middle', style: 'font-size:11.5px', fill: k === 0 ? '#FFFFFF' : '#64748B' });
+      var on = '#1A2430', off = '#FFFFFF';
+      var r = el('rect', { x: mx, y: 348, width: MW[k], height: 28, rx: 14, fill: k === 0 ? on : off, stroke: '#D5DCE3', 'stroke-width': 1.2 }, host);
+      var t = text(mx + MW[k] / 2, 366.5, m, 'wl-lab', host, { 'text-anchor': 'middle', style: 'font-size:11.5px', fill: k === 0 ? '#FFFFFF' : '#4A5A68' });
       var kt = '0;' + f(SEG) + ';' + f(2 * SEG);
       function seq(a, b) { return [0, 1, 2].map(function (j) { return j === k ? a : b; }).join(';'); }
       anim(r, { attributeName: 'fill', calcMode: 'discrete', values: seq(on, off), keyTimes: kt });
-      anim(t, { attributeName: 'fill', calcMode: 'discrete', values: seq('#FFFFFF', '#64748B'), keyTimes: kt });
+      anim(t, { attributeName: 'fill', calcMode: 'discrete', values: seq('#FFFFFF', '#4A5A68'), keyTimes: kt });
       mx += MW[k] + 8;
     });
 

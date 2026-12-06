@@ -35,8 +35,8 @@
     return t;
   }
 
-  var IND = '#4F46E5', SKY = '#0EA5E9', VIO = '#8B5CF6', TEA = '#14B8A6',
-      AMB = '#D97706', ROSE = '#E11D48', GREY = '#94A3B8';
+  var IND = '#1F4E6E', SKY = '#2E5E7E', VIO = '#81A3CC', TEA = '#59ACBD',
+      AMB = '#CB7893', ROSE = '#CB7893', GREY = '#8A96A3';
 
   /* arrowheads, one per colour, so an edge ends in a head of its own colour */
   var defs = s('defs', {});
